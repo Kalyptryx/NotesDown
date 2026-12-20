@@ -4,6 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f6f8">
+  <meta name="description" content="Notizraum ist ein lokales, interaktives Notizbuch für Browser, iPad und installierbare Web-Apps.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Notizraum">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <title>Notizraum — deine Notizen</title>
   <style>
     :root {
@@ -450,6 +457,8 @@
     .dashboard-search input { width: 100%; min-width: 0; border: 0; outline: 0; color: #334154; background: transparent; font-size: 11px; }
     .home-view-button { width: 32px; height: 32px; border: 0; border-radius: 7px; color: #708093; background: transparent; font-size: 17px; cursor: pointer; }
     .home-view-button:hover { background: #f3f6fa; }
+    .install-app-button { display:flex; width:auto; align-items:center; gap:6px; padding:0 7px; border:1px solid #e8ebf0; border-radius:8px; background:#fff; font-size:10px; }
+    .install-app-button svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8; }
     .new-menu { position: relative; }
     .home-new-button { display:flex; min-width:108px; height:38px; align-items:center; justify-content:center; gap:9px; padding:0 12px; border:1px solid #426eb3; border-radius:12px; color:#fff; background:linear-gradient(135deg,#5885d2,#3e68ae); box-shadow:0 5px 13px #426eb32e,inset 0 1px #ffffff38; font-size:11px; font-weight:680; cursor:pointer; transition:transform .16s ease,box-shadow .16s ease,filter .16s ease; }
     .home-new-button:hover { transform:translateY(-1px); filter:brightness(1.04); box-shadow:0 7px 17px #426eb33a,inset 0 1px #ffffff38; }
@@ -835,6 +844,10 @@
       .sticker-card { min-height: 95px; }
       .sticker-card svg { width: 48px; height: 48px; }
     }
+    .install-help-modal { width: min(520px,100%); }
+    .install-help { display: grid; gap: 10px; }
+    .install-help p { margin: 0; padding: 11px 12px; border: 1px solid #e8ebf0; border-radius: 10px; color: #647186; background: #fff; font-size: 12px; line-height: 1.55; }
+    .install-help strong { color: #35435a; }
   </style>
 </head>
 <body>
@@ -1395,6 +1408,7 @@
             <label class="dashboard-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="dashboardSearch" placeholder="Suchen" value="${escapeHtml($("#search").value)}"></label>
             <button class="home-view-button" id="viewModeButton" title="${homeListView?"Rasteransicht":"Listenansicht"}" aria-label="${homeListView?"Rasteransicht":"Listenansicht"}">${homeListView?"▦":"☷"}</button>
             <button class="home-view-button" id="sortDocumentsButton" title="${homeSortDescending?"Aufsteigend sortieren":"Absteigend sortieren"}" aria-label="Dokumente sortieren">${homeSortDescending?"↓":"↑"}</button>
+            <button class="home-view-button install-app-button" id="installAppButton" type="button" aria-label="Als App installieren" title="Als App installieren"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M10 17h4m-2-10v6m-3-3 3 3 3-3"/></svg><span>Installieren</span></button>
             <details class="new-menu"><summary class="home-new-button"><span class="new-plus" aria-hidden="true">+</span><span>Neu</span><svg class="new-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4 4.5-4"/></svg></summary><div class="new-menu-items">
               <div class="new-menu-section-title">Dokument erstellen</div><div class="new-menu-type-grid">
                 <button class="new-menu-type" data-create-kind="notebook"><svg viewBox="0 0 24 24"><path d="M5 4h13a2 2 0 0 1 2 2v14H7a2 2 0 0 0-2 2z"/><path d="M5 4v16m6-10h5m-5 4h5"/></svg><span>Notizbuch</span></button>
@@ -1412,6 +1426,7 @@
           </div>
         </div>
         <div class="home-grid${homeListView?" list-view":""}">${cards}<div class="home-empty hidden" id="homeEmpty"></div></div>`;
+        updateInstallButton();
         const applyHomeSearch = value => {
           const term=String(value||"").trim().toLocaleLowerCase("de");
           let visible=0;
@@ -3156,6 +3171,82 @@
         }
         if (event.key === "Escape") closeModal();
       });
+      let pendingInstallPrompt = null;
+
+      function updateInstallButton() {
+        const installButton = $("#installAppButton");
+        if (!installButton) return;
+        const installButtonLabel = installButton.querySelector("span");
+        const isInstalled = window.matchMedia("(display-mode: standalone)").matches
+          || navigator.standalone === true;
+        installButton.hidden = isInstalled;
+        if (!isInstalled) {
+          installButtonLabel.textContent = pendingInstallPrompt
+            ? "App installieren"
+            : "Als App installieren";
+          installButton.title = installButtonLabel.textContent;
+          installButton.setAttribute("aria-label", installButtonLabel.textContent);
+        }
+      }
+
+      async function installApp() {
+        if (!pendingInstallPrompt) {
+          openModal(`
+            <div class="modal-head">
+              <div><h2>Notizraum als App installieren</h2><p>Die Web-App lässt sich direkt aus deinem Browser zum Gerät hinzufügen.</p></div>
+              <button class="close-btn" data-close aria-label="Schließen">×</button>
+            </div>
+            <div class="install-help">
+              <p><strong>iPhone und iPad</strong><br>In Safari auf „Teilen“ tippen und „Zum Home-Bildschirm“ wählen.</p>
+              <p><strong>Android</strong><br>In Chrome „App installieren“ oder „Zum Startbildschirm hinzufügen“ auswählen.</p>
+              <p><strong>Computer</strong><br>In Chrome oder Edge das Installationssymbol in der Adressleiste oder „App installieren“ im Browsermenü wählen.</p>
+              <p>Beim ersten Besuch online öffnen. Danach kann die App auch offline gestartet werden. Deine Notizen bleiben lokal in diesem Browser.</p>
+            </div>
+          `);
+          $("#overlayRoot .modal").classList.add("install-help-modal");
+          return;
+        }
+
+        const prompt = pendingInstallPrompt;
+        pendingInstallPrompt = null;
+        updateInstallButton();
+        try {
+          await prompt.prompt();
+          const choice = await prompt.userChoice;
+          if (choice.outcome === "accepted") {
+            toast("Notizraum wird installiert.");
+          }
+        } catch (error) {
+          console.error("Die Web-App konnte nicht installiert werden.", error);
+          toast("Die Installation konnte nicht gestartet werden. Bitte nutze das Browsermenü.");
+        }
+      }
+
+      $("#homeDashboard").addEventListener("click", event => {
+        if (event.target.closest("#installAppButton")) {
+          event.preventDefault();
+          installApp();
+        }
+      });
+
+      window.addEventListener("beforeinstallprompt", event => {
+        event.preventDefault();
+        pendingInstallPrompt = event;
+        updateInstallButton();
+      });
+
+      window.addEventListener("appinstalled", () => {
+        pendingInstallPrompt = null;
+        updateInstallButton();
+        toast("Notizraum wurde als App installiert.");
+      });
+
+      if ("serviceWorker" in navigator && location.protocol !== "file:") {
+        navigator.serviceWorker.register("./service-worker.js").catch(error => {
+          console.error("Der Offline-Modus konnte nicht eingerichtet werden.", error);
+        });
+      }
+
       renderToolOptions("pen");
       renderAll();
       persist();

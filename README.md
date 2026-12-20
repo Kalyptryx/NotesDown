@@ -1,10 +1,16 @@
 # Notizraum
 
-Eine native iPad-Notizbuch-App mit einer interaktiven Browser-Vorschau.
+Eine native iPad-Notizbuch-App mit einer interaktiven Website und installierbarer Web-App.
 
-## Vorschau
+## Website und Web-App
 
-`preview.html` direkt im Browser öffnen. Die Startansicht enthält einen Ordner **Vorschau** mit einem Notizbuch und 23 Showcase-Seiten. Beim Aktualisieren wird eine ältere Demo-Bibliothek auf dieses Showcase umgestellt; eigene, nicht als Demo erkannte Ordner und Notizbücher bleiben erhalten.
+`index.html` ist die Website und lässt sich auch direkt im Browser öffnen. Die Startansicht enthält einen Ordner **Vorschau** mit einem Notizbuch und 23 Showcase-Seiten. Beim Aktualisieren wird eine ältere Demo-Bibliothek auf dieses Showcase umgestellt; eigene, nicht als Demo erkannte Ordner und Notizbücher bleiben erhalten.
+
+Die Website kann als Web-App installiert werden: Auf iPhone und iPad in Safari „Teilen“ und „Zum Home-Bildschirm“ wählen. Auf Android in Chrome „App installieren“ oder „Zum Startbildschirm hinzufügen“ verwenden. Auf Desktop-Browsern das Installationssymbol in der Adressleiste oder den Eintrag „App installieren“ im Browsermenü auswählen. Der erste Aufruf muss online erfolgen; anschließend kann die App offline starten. Notizen bleiben lokal im jeweiligen Browser und werden nicht automatisch zwischen Geräten synchronisiert.
+
+### Auf GitHub Pages veröffentlichen
+
+Der Workflow `.github/workflows/deploy-pages.yml` veröffentlicht die Website nach einem Push auf `main` und kann auch manuell gestartet werden. Im GitHub-Repository unter **Settings → Pages → Build and deployment** als Quelle **GitHub Actions** auswählen. Nach dem erfolgreichen Workflow-Lauf ist die Website unter `https://kalyptryx.github.io/NotesDown/` erreichbar.
 
 - iPad-artige Dokumentübersicht mit Seitenleiste, farbigen Ordnern und Cover-Kacheln; die simulierte Statusleiste ist entfernt, im Editor bleiben Dokument-Tabs und Zeichenwerkzeuge sichtbar.
 - Verschachtelte, farbige Ordner mit Symbolen sowie anpassbare Notizbücher mit Cover.
@@ -27,7 +33,7 @@ Eine native iPad-Notizbuch-App mit einer interaktiven Browser-Vorschau.
 - Notizbuch-Erstellung mit Cover-/Papier-Galerie, großen Live-Vorschauen, zwölf Coverfarben und 16 gestalteten Covervorlagen. Das Neu-Menü bietet direkte Wege zu Notizbuch, Textdokument, Whiteboard und Karteikartensatz.
 - Weitere Vorlagen lassen sich bei [PaperGens](https://papergens.com/en/templates) herunterladen und als PDF importieren.
 
-Ordner, Notizbücher, Zeichnungen, Lernkarten und Einstellungen werden lokal im Browser gespeichert. Über „Bibliothek sichern“ lässt sich eine wiederherstellbare `.nrbackup`-Datei exportieren und später importieren. Der Export ist auf 4 MB begrenzt; verfügbare PDFs werden eingebettet. Ein importiertes PDF ist in der Browser-Vorschau nur für die aktuelle Sitzung verfügbar; nach einem Neuladen muss es erneut importiert werden. Audioaufnahmen unterliegen dem Speicherlimit des Browsers.
+Ordner, Notizbücher, Zeichnungen, Lernkarten und Einstellungen werden lokal im Browser gespeichert. Über „Bibliothek sichern“ lässt sich eine wiederherstellbare `.nrbackup`-Datei exportieren und später importieren. Der Export ist auf 4 MB begrenzt; verfügbare PDFs werden eingebettet. Ein importiertes PDF ist in der Website nur für die aktuelle Sitzung verfügbar; nach einem Neuladen muss es erneut importiert werden. Audioaufnahmen unterliegen dem Speicherlimit des Browsers.
 
 ## Funktionsabgleich (ohne KI)
 
@@ -37,7 +43,7 @@ Die Showcase-Seiten führen die Kernbereiche der übermittelten Funktionsliste v
 - **Teilweise oder eingeschränkt:** PDF-Import gilt nur für die aktuelle Browser-Sitzung; Textformatierung, Planner, Lernmodi und zusätzliche Dokumenttypen sind vereinfachte Vorschauen. Ein Scan-Foto wird als neue Seite eingefügt, aber automatische Randerkennung, Zuschneiden und Mehrseiten-Scan fehlen. Die Suche findet Seitentitel, Gliederungen, Textfelder, Notizen und Kommentare, aber keine Handschrift oder Scan-Inhalte. Audio wird lokal aufgenommen, aber nicht transkribiert. Bildbearbeitung beschränkt sich auf Verschieben, Skalieren und Drehen ausgewählter Bilder.
 - **Nicht enthalten:** Dokumentenscan und OCR/Handschrift-Suche, Handschrift-zu-Text, native Goodnotes-Dateien, JSON-/Seitenbild-Export, Cloud-Synchronisierung, Freigabelinks sowie Echtzeit-Zusammenarbeit. Die Fotoaktion öffnet lediglich die Geräte-Kamera/Dateiauswahl; sie simuliert keinen Dokumentenscan.
 
-Die Vorschau arbeitet bewusst ohne KI. Die zusätzlichen Dokumentmodi und Lernwerkzeuge sind Vorschaufunktionen; die native iPad-App bietet noch nicht denselben Funktionsumfang.
+Die Website arbeitet bewusst ohne KI. Die zusätzlichen Dokumentmodi und Lernwerkzeuge sind Vorschaufunktionen; die native iPad-App bietet noch nicht denselben Funktionsumfang.
 
 ## Nativer Portierungsstand
 
@@ -47,7 +53,7 @@ Noch nicht nativ portiert oder nur teilweise umgesetzt sind unter anderem echtes
 
 ## Android-App erstellen
 
-Der Ordner `android` verpackt die Browser-Vorschau in eine Android-WebView. Das ist eine Android-Version der Vorschau, kein Port der nativen Swift-/PencilKit-App. Zeichnungen und Bibliothek bleiben lokal im App-Speicher des Geräts.
+Der Ordner `android` verpackt die Website in eine Android-WebView. Das ist eine Android-Version der Web-App, kein Port der nativen Swift-/PencilKit-App. Zeichnungen und Bibliothek bleiben lokal im App-Speicher des Geräts.
 
 Mit Android Studio, dem Android SDK und Java 17 oder neuer lässt sich eine Debug-APK unter Windows erstellen:
 

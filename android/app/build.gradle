@@ -23,7 +23,12 @@ android {
 def previewAssetDirectory = layout.buildDirectory.dir("generated/previewAssets")
 
 tasks.register("copyPreviewAsset", Copy) {
-    from rootProject.file("../preview.html")
+    from rootProject.file("../index.html")
+    from rootProject.file("../manifest.webmanifest")
+    from rootProject.file("../service-worker.js")
+    from(rootProject.file("../icons")) {
+        into "icons"
+    }
     into previewAssetDirectory
 }
 

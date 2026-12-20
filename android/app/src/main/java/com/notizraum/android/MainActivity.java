@@ -46,7 +46,7 @@ public final class MainActivity extends Activity {
         webView.setWebViewClient(new LocalContentClient());
         webView.setWebChromeClient(new AppChromeClient());
         setContentView(webView);
-        webView.loadUrl("https://" + ASSET_HOST + "/assets/preview.html");
+        webView.loadUrl("https://" + ASSET_HOST + "/assets/index.html");
     }
 
     @Override
