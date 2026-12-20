@@ -112,6 +112,7 @@
     .export-btn { display: flex; align-items: center; gap: 7px; padding: 8px 11px; border: 1px solid #e4e7ed; border-radius: 8px; background: #fff; font-size: 10px; font-weight: 600; cursor: pointer; }
     .export-btn:hover { border-color: #c5d3ed; color: var(--blue); }
     .paper-stage { position: relative; display: grid; flex: 1; min-height: 0; place-items: center; overflow: auto; padding: 18px; touch-action: none; }
+    .paper-stage.is-zoomed { place-items: start center; }
     .paper-stage.document-mode { touch-action: pan-y; }
     .paper { position: relative; overflow: hidden; width: min(100%, 560px); max-height: 100%; aspect-ratio: .707; border: 1px solid #e5e2dc; border-radius: 4px; background-color: var(--paper); box-shadow: 0 2px 4px #202a3710,0 18px 52px #202a3722; touch-action: none; }
     .page-add-animation { position: absolute; z-index: 12; inset: 0; display: grid; place-items: center; overflow: hidden; background: #e8edf477; opacity: 0; pointer-events: none; }
@@ -1270,7 +1271,7 @@
       let activeHomeSection="documents",homeListView=false,homeSortDescending=false;
       let activeLayerId="layer-ink",studyCardIndex=0,studyCardRevealed=false;
       let activeRecorder=null,activeAudioStream=null,timerInterval=null;
-      let longPressTimer=null,smartShapeReady=false,selectionPageID=null;
+      let longPressTimer=null,smartShapeReady=false,shapeHoldStart=null,shapeHoldMoved=false,shapeHoldReady=false,selectionPageID=null;
       let lassoPoints=[],selection={strokes:[],shapes:[],texts:[],images:[]},selectionTransform=null;
       let guideType="ruler",guideAngle=0,swipeStart=null,pinchStart=null,pinchOccurred=false,pagePanStart=null;
       const touchPointers=new Map();
@@ -1601,7 +1602,8 @@
         $("#textLayer").innerHTML = (page.texts || []).map(text => {
           const decoration=[text.underline?"underline":"",text.strike?"line-through":""].filter(Boolean).join(" ")||"none";
           const align=["left","center","right"].includes(text.align)?text.align:"left";
-          return `<div class="page-text" style="left:${text.x*100}%;top:${text.y*100}%;font-size:${Math.max(8,Math.min(96,text.size))}px;font-family:${escapeHtml(text.font)};font-weight:${text.bold?"700":"400"};font-style:${text.italic?"italic":"normal"};text-decoration:${decoration};text-align:${align};color:${safeColor(text.color,"#27354b")}">${escapeHtml(text.value)}</div>`;
+          const baseSize=Math.max(8,Math.min(96,text.size));
+          return `<div class="page-text" data-base-font-size="${baseSize}" style="left:${text.x*100}%;top:${text.y*100}%;font-size:${baseSize}px;font-family:${escapeHtml(text.font)};font-weight:${text.bold?"700":"400"};font-style:${text.italic?"italic":"normal"};text-decoration:${decoration};text-align:${align};color:${safeColor(text.color,"#27354b")}">${escapeHtml(text.value)}</div>`;
         }).join("");
         renderPageObjects(page);
         renderGraphOverlay(page);
@@ -2088,7 +2090,11 @@
           if (!stroke.points?.length) continue;
           drawingContext.save();
           drawingContext.globalCompositeOperation = stroke.mode === "erase" ? "destination-out" : "source-over";
-          drawingContext.globalAlpha = stroke.mode === "highlighter" ? 0.28 : stroke.mode === "pencil" ? 0.55 : stroke.mode === "laser" ? 0.72 : 1;
+          drawingContext.globalAlpha = stroke.inkStyle === "pencil" ? 0.55
+            : stroke.inkStyle === "brush" ? 0.32
+            : stroke.inkStyle === "fountain" ? 0.92
+            : stroke.inkStyle === "ballpoint" ? 1
+            : stroke.mode === "laser" ? 0.72 : 1;
           drawingContext.strokeStyle = stroke.color; drawingContext.fillStyle = stroke.color;
           const strokeWidth=stroke.width;
           drawingContext.lineWidth = strokeWidth * ratio * viewScale; drawingContext.lineCap = "round"; drawingContext.lineJoin = "round";
@@ -2101,6 +2107,7 @@
             if (inkStyle === "fountain") return 0.42 + value * 1.16;
             if (inkStyle === "brush") return 0.55 + value * 1.15;
             if (inkStyle === "pencil") return 0.7 + value * 0.6;
+            if (inkStyle === "ballpoint") return 0.78 + value * 0.24;
             return 0.72 + value * 0.56;
           };
           const pointX = point => point.x * target.width;
@@ -2661,8 +2668,7 @@
           {id:"fountain",label:"Füller",icon:'<svg viewBox="0 0 24 24"><path d="m5 19 2-5 8-8 4 4-8 8-6 1Z"/><path d="m13 8 4 4M7 14l3 3"/></svg>'},
           {id:"ballpoint",label:"Kugelschreiber",icon:'<svg viewBox="0 0 24 24"><path d="m6 18 2-5 8-8 4 4-8 8-5 1Z"/><path d="m14 7 4 4M6 18l4 1-3-4"/></svg>'},
           {id:"brush",label:"Pinsel",icon:'<svg viewBox="0 0 24 24"><path d="m14 5 5 5-8 8-5-5 8-8Z"/><path d="m6 13-2 2c2 2 2 4-1 5 5 1 8-1 6-5M14 5l2-2 5 5-2 2"/></svg>'},
-          {id:"pencil",label:"Bleistift",icon:'<svg viewBox="0 0 24 24"><path d="m4 17 1 3 3-1L20 7l-4-4L4 17Z"/><path d="m13 6 4 4"/></svg>'},
-          {id:"marker",label:"Marker",icon:'<svg viewBox="0 0 24 24"><path d="m7 17 10-10 3 3-10 10H7v-3Z"/><path d="m14 7 3 3M5 20h5"/></svg>'}
+          {id:"pencil",label:"Bleistift",icon:'<svg viewBox="0 0 24 24"><path d="m4 17 1 3 3-1L20 7l-4-4L4 17Z"/><path d="m13 6 4 4"/></svg>'}
         ];
         const penTypeOptions=penTypes.map(type=>`<button type="button" class="pen-type-option${activePenType===type.id?" selected":""}" data-pen-type="${type.id}" aria-label="${type.label}" title="${type.label}" aria-pressed="${activePenType===type.id}">${type.icon}<small>${type.id==="ballpoint"?"Kuli":type.id==="pencil"?"Blei":type.label}</small></button>`).join("");
         const penWidths=[1.5,3.5,6],selectedPenWidth=penWidths.reduce((closest,width)=>Math.abs(width-brushWidth)<Math.abs(closest-brushWidth)?width:closest,penWidths[0]);
@@ -2787,7 +2793,9 @@
       }
       canvas.addEventListener("pointerdown", event => {
         if (event.button !== undefined && event.button !== 0) return;
-        if (event.pointerType === "touch") return;
+        if (event.pointerType !== "pen" && event.pointerType !== "mouse") return;
+        if (event.pointerType === "pen" && (event.width > 18 || event.height > 18)) return;
+        if(event.pointerType==="mouse"&&zoom>100)return;
         if (["text","image","graph","sticky"].includes(selectedToolGroup)) return;
         event.preventDefault(); canvas.setPointerCapture(event.pointerId);
         const point = pointFromEvent(event);
@@ -2801,19 +2809,35 @@
           selection={strokes:[],shapes:[],texts:[],images:[]};redraw();persist();currentStroke=null;return;
         }
         const penType=activePenType;
-        const mode=selectedToolGroup==="eraser"?(eraseMode==="scribble"?"scribble":"erase"):selectedToolGroup==="laser"?"laser":penType==="marker"?"highlighter":penType==="pencil"?"pencil":activeTool==="dotted"||activeTool==="dashed"?activeTool:"pen";
+        const mode=selectedToolGroup==="eraser"?(eraseMode==="scribble"?"scribble":"erase"):selectedToolGroup==="laser"?"laser":penType==="pencil"?"pencil":activeTool==="dotted"||activeTool==="dashed"?activeTool:"pen";
         currentStroke={mode,inkStyle:penType,color:selectedToolGroup==="laser"?"#ef4857":activeColor,width:selectedToolGroup==="eraser"?eraserSize:brushWidth,layerId:activeLayerId,points:[point]};
         activePage().strokes.push(currentStroke); redraw();
         smartShapeReady=false;
+        shapeHoldReady=false;
+        shapeHoldMoved=false;
+        shapeHoldStart=point;
+        clearTimeout(longPressTimer);
+        if(selectedToolGroup==="pen"&&state.smartShapeRecognition!==false){
+          longPressTimer=setTimeout(()=>{
+            if(!shapeHoldMoved&&currentStroke){
+              smartShapeReady=true;
+              shapeHoldReady=true;
+            }
+          },550);
+        }
       });
       canvas.addEventListener("pointermove", event => {
+        if (event.pointerType !== "pen" && event.pointerType !== "mouse") return;
         if (!currentStroke) return;
         if(currentStroke.lasso){lassoPoints.push(pointFromEvent(event));drawShapesPreview();return;}
         if(currentStroke.shape||currentStroke.tape){currentStroke.end=pointFromEvent(event);drawShapesPreview();return;}
         appendStrokeSamples(event);redraw();
+        if(shapeHoldStart){
+          const point=pointFromEvent(event);
+          if(Math.hypot(point.x-shapeHoldStart.x,point.y-shapeHoldStart.y)>.018)shapeHoldMoved=true;
+        }
         if(selectedToolGroup==="pen"&&state.smartShapeRecognition!==false){
-          clearTimeout(longPressTimer);
-          longPressTimer=setTimeout(()=>{if(currentStroke?.points?.length>5)smartShapeReady=true;},550);
+          if(shapeHoldMoved&&!shapeHoldReady)smartShapeReady=false;
         }
       });
       function drawShapesPreview() {
@@ -2835,6 +2859,7 @@
       function finishStroke() {
         if (!currentStroke) return;
         clearTimeout(longPressTimer);
+        shapeHoldStart=null;
         if(currentStroke.lasso){const points=lassoPoints;lassoPoints=[];currentStroke=null;selectWithLasso(points);redraw();return;}
         if(currentStroke.tape){
           const current=currentStroke;currentStroke=null;
@@ -2870,9 +2895,15 @@
         if(stroke.mode==="laser"){setTimeout(()=>{const page=activeBook()?.pages.find(item=>item.id===state.activePage);if(page){page.strokes=page.strokes.filter(item=>item!==stroke);redraw();}},1000);}
         else persist();
       }
-      canvas.addEventListener("pointerup", finishStroke);
-      canvas.addEventListener("pointercancel", finishStroke);
-      canvas.addEventListener("lostpointercapture", finishStroke);
+      canvas.addEventListener("pointerup", event => {
+        if (event.pointerType === "pen" || event.pointerType === "mouse") finishStroke();
+      });
+      canvas.addEventListener("pointercancel", event => {
+        if (event.pointerType === "pen" || event.pointerType === "mouse") finishStroke();
+      });
+      canvas.addEventListener("lostpointercapture", event => {
+        if (event.pointerType === "pen" || event.pointerType === "mouse") finishStroke();
+      });
       $("#selectionBox").addEventListener("pointerdown",event=>{
         if(!selection.bounds)return;event.preventDefault();event.stopPropagation();$("#selectionBox").setPointerCapture(event.pointerId);
         const page=activePage(),clone=value=>JSON.parse(JSON.stringify(value));
@@ -3000,6 +3031,9 @@
       });
       document.addEventListener("pointerdown",event=>{
         if(!event.target.closest(".toolbar-more-container"))setToolbarMoreOpen(false);
+        document.querySelectorAll("details[open]").forEach(details=>{
+          if(!details.contains(event.target))details.removeAttribute("open");
+        });
         const widthOptions=document.querySelector(".pen-width-options"),widthPopover=document.querySelector("#penWidthPopover");
         if(widthPopover&&!widthPopover.classList.contains("hidden")&&!widthOptions?.contains(event.target)){
           widthPopover.classList.add("hidden");
@@ -3108,6 +3142,8 @@
         const isWhiteboard=activeBook()?.kind==="whiteboard";
         zoom=Math.max(isWhiteboard?10:70,Math.min(isWhiteboard?800:150,zoom));
         $("#zoomLabel").textContent=`${zoom}%`;
+        const zoomScale=zoom/100;
+        $("#paperStage").classList.toggle("is-zoomed",zoom>100||isWhiteboard);
         paper.style.transform="";
         paper.style.maxHeight=isWhiteboard?"none":zoom>100?"none":"100%";
         if(isWhiteboard){
@@ -3116,9 +3152,13 @@
         }else{
           const page=activePage();
           const baseWidth=560*dinPageScale(page);
-          paper.style.width=`${baseWidth*zoom/100}px`;
+          paper.style.width=`${baseWidth*zoomScale}px`;
           paper.style.height="";
         }
+        document.querySelectorAll("#textLayer .page-text").forEach(element=>{
+          const baseSize=Number(element.dataset.baseFontSize)||12;
+          element.style.fontSize=`${baseSize*zoomScale}px`;
+        });
         resizeCanvas();
         if(zoom<=100){paperStage.scrollTop=0;paperStage.scrollLeft=0;}
       }
@@ -3159,6 +3199,14 @@
       }
       const paperStage=$("#paperStage");
       paperStage.addEventListener("pointerdown",event=>{
+        if(event.pointerType==="mouse"&&zoom>100&&state.screen==="editor"){
+          if(event.target.closest("button,input,textarea,select,.sticky-note,.tape-strip,.selection-box"))return;
+          pagePanStart={x:event.clientX,y:event.clientY,scrollTop:paperStage.scrollTop,scrollLeft:paperStage.scrollLeft};
+          event.preventDefault();
+          paperStage.setPointerCapture(event.pointerId);
+        }
+      });
+      paperStage.addEventListener("pointerdown",event=>{
         if(event.pointerType!=="touch"||state.screen!=="editor"||["text","study-set"].includes(activeBook()?.kind)||event.target.closest("button,input,textarea,select,.sticky-note,.tape-strip,.selection-box"))return;
         touchPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
         if(touchPointers.size>=2){
@@ -3181,6 +3229,13 @@
         paperStage.setPointerCapture(event.pointerId);
       });
       paperStage.addEventListener("pointermove",event=>{
+        if(event.pointerType==="mouse"&&pagePanStart){
+          const deltaX=event.clientX-pagePanStart.x,deltaY=event.clientY-pagePanStart.y;
+          paperStage.scrollLeft=pagePanStart.scrollLeft-deltaX;
+          paperStage.scrollTop=pagePanStart.scrollTop-deltaY;
+          event.preventDefault();
+          return;
+        }
         if(!touchPointers.has(event.pointerId))return;
         touchPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
         if(pinchStart&&touchPointers.size>=2){
@@ -3197,6 +3252,10 @@
         }
       });
       paperStage.addEventListener("pointerup",event=>{
+        if(event.pointerType==="mouse"&&pagePanStart){
+          pagePanStart=null;
+          return;
+        }
         touchPointers.delete(event.pointerId);
         if(pinchOccurred){
           if(touchPointers.size<2){pinchStart=null;swipeStart=null;pagePanStart=null;}
