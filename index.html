@@ -125,10 +125,11 @@
     .page-add-animation-card small { color: #8d98a3; font-size: 9px; }
     @keyframes page-add-backdrop { 0%,100% { opacity: 0; } 18%,76% { opacity: 1; } }
     @keyframes page-add-sheet { 0% { opacity: 0; transform: translateX(58px) rotateY(-27deg) scale(.93); } 30%,72% { opacity: 1; transform: translateX(0) rotateY(0) scale(1); } 100% { opacity: 0; transform: translateX(-24px) rotateY(11deg) scale(.97); } }
-    .paper.page-flip-forward { animation: page-flip-forward .28s ease both; }
-    .paper.page-flip-backward { animation: page-flip-backward .28s ease both; }
-    @keyframes page-flip-forward { from { opacity: .72; transform: translateX(22px) rotateY(-4deg); } to { opacity: 1; transform: translateX(0) rotateY(0); } }
-    @keyframes page-flip-backward { from { opacity: .72; transform: translateX(-22px) rotateY(4deg); } to { opacity: 1; transform: translateX(0) rotateY(0); } }
+    .canvas-workspace { perspective: 1800px; }
+    .paper.page-flip-forward { transform-origin: right center; backface-visibility: hidden; animation: page-flip-forward .42s cubic-bezier(.22,.72,.22,1) both; }
+    .paper.page-flip-backward { transform-origin: left center; backface-visibility: hidden; animation: page-flip-backward .42s cubic-bezier(.22,.72,.22,1) both; }
+    @keyframes page-flip-forward { 0% { opacity: .58; transform: translateX(62px) rotateY(-13deg) scale(.985); filter: brightness(.92); } 55% { opacity: 1; } 100% { opacity: 1; transform: translateX(0) rotateY(0) scale(1); filter: brightness(1); } }
+    @keyframes page-flip-backward { 0% { opacity: .58; transform: translateX(-62px) rotateY(13deg) scale(.985); filter: brightness(.92); } 55% { opacity: 1; } 100% { opacity: 1; transform: translateX(0) rotateY(0) scale(1); filter: brightness(1); } }
     @media (prefers-reduced-motion: reduce) { .page-add-animation.active,.page-add-animation.active .page-add-animation-card,.paper.page-flip-forward,.paper.page-flip-backward { animation-duration: .01ms; } }
     .paper::before { position: absolute; z-index: 8; inset: 0; border: 1px solid #ffffff85; border-radius: inherit; box-shadow: inset 0 0 18px #827d6810; content: ""; pointer-events: none; }
     #paper.landscape { aspect-ratio: 1.414; }
@@ -700,7 +701,7 @@
     .soft-card { border:1px solid #e8ecf3; border-radius:15px; background:#fff; box-shadow:0 12px 36px #26375212; }
     .document-editor { width:min(820px,92%); min-height:75%; margin:auto; padding:clamp(24px,6vw,64px); border:0; outline:0; color:#344158; background:#fff; box-shadow:var(--shadow); font:16px/1.8 Georgia,serif; }
     textarea.document-editor { resize:none; }
-    .editor-open .whiteboard-paper { width:1200px; height:1000px; min-height:1000px; aspect-ratio:auto!important; border-radius:15px!important; background-image:radial-gradient(#bbc8dc75 1px,transparent 1.2px)!important; background-size:20px 20px!important; }
+    .editor-open .whiteboard-paper { width:4000px; height:4000px; min-width:4000px; min-height:4000px; aspect-ratio:1!important; border:0!important; border-radius:0!important; background-image:none!important; box-shadow:none!important; }
     .study-card { display:grid; width:min(650px,86%); min-height:min(52vh,390px); place-items:center; margin:auto; padding:42px; border:1px solid #e7eaf0; border-radius:24px; color:#344158; background:linear-gradient(145deg,#fff,#f8f9ff); box-shadow:0 24px 60px #2637521c; font-size:clamp(20px,3vw,32px); text-align:center; cursor:pointer; }
     .study-card small { display:block; margin-top:15px; color:#8894a8; font-size:12px; }
     .study-deck { display:flex; width:100%; min-height:100%; flex-direction:column; justify-content:center; padding:22px; }
@@ -1008,9 +1009,17 @@
       ];
       const makeId = () => Math.random().toString(36).slice(2, 10);
       const paperSizes = ["A0","A1","A2","A3","A4","A5","A6","A7","A8"];
-      const paperFormatScale = page => {
-        const index=paperSizes.indexOf(page?.paperSize||"A4");
-        return Math.pow(2,(4-(index<0?4:index))/2);
+      const DIN_DIMENSIONS = {
+        A0:[841,1189],A1:[594,841],A2:[420,594],A3:[297,420],
+        A4:[210,297],A5:[148,210],A6:[105,148],A7:[74,105],A8:[52,74]
+      };
+      const paperFormatScale = () => 1;
+      const dinPageScale = page => {
+        const size=page?.paperSize||"A4";
+        const [width,height]=DIN_DIMENSIONS[size]||DIN_DIMENSIONS.A4;
+        const base=page?.landscape?height:width;
+        const baseA4=210;
+        return base/baseA4;
       };
       const safeColor = (value, fallback) => /^#[0-9a-f]{6}$/i.test(value || "") ? value : fallback;
       const coverStyles=[
@@ -1263,7 +1272,7 @@
       let activeRecorder=null,activeAudioStream=null,timerInterval=null;
       let longPressTimer=null,smartShapeReady=false,selectionPageID=null;
       let lassoPoints=[],selection={strokes:[],shapes:[],texts:[],images:[]},selectionTransform=null;
-      let guideType="ruler",guideAngle=0,swipeStart=null,pinchStart=null,pinchOccurred=false;
+      let guideType="ruler",guideAngle=0,swipeStart=null,pinchStart=null,pinchOccurred=false,pagePanStart=null;
       const touchPointers=new Map();
       let zoom = 100, currentStroke = null, saveTimer = null, activePdfUrl = null, pendingPageTurnTimer = null;
       const activeBook = () => state.books.find(book => book.id === state.activeBook) || state.books[0];
@@ -1301,7 +1310,7 @@
         const [,heightMM]=paperDimensions(page);
         const renderedHeight=paper.clientHeight||720;
         const spacingMM=Math.max(4,Math.min(18,Number(page.lineSpacingMM)||8));
-        return Math.max(2,renderedHeight/heightMM*spacingMM*paperFormatScale(page)*paperFormatScale(page));
+        return Math.max(2,renderedHeight/heightMM*spacingMM);
       }
       function renderPaperGuides(page) {
         const root=$("#templateGuides");
@@ -1982,19 +1991,49 @@
         return ((abC<0&&abD>0)||(abC>0&&abD<0))&&((cdA<0&&cdB>0)||(cdA>0&&cdB<0));
       }
       function isPenScribble(points) {
-        if(points.length<6)return false;
+        if(points.length<10)return false;
         const pathLength=points.slice(1).reduce((sum,point,index)=>sum+Math.hypot(point.x-points[index].x,point.y-points[index].y),0);
-        if(pathLength<.075)return false;
+        if(pathLength<.12)return false;
+        const xs=points.map(point=>point.x),ys=points.map(point=>point.y);
+        const width=Math.max(...xs)-Math.min(...xs),height=Math.max(...ys)-Math.min(...ys);
+        if(Math.max(width,height)<.035)return false;
         let sharpReversals=0;
         for(let index=2;index<points.length;index++){
           const previous=points[index-1],current=points[index],before=points[index-2];
           const first={x:previous.x-before.x,y:previous.y-before.y},second={x:current.x-previous.x,y:current.y-previous.y};
           const lengths=Math.hypot(first.x,first.y)*Math.hypot(second.x,second.y);
-          if(lengths>.000025&&(first.x*second.x+first.y*second.y)/lengths<-.2)sharpReversals++;
+          if(lengths>.000025&&(first.x*second.x+first.y*second.y)/lengths<-.15)sharpReversals++;
         }
-        if(sharpReversals>=2)return true;
+        let intersections=0;
         for(let first=0;first<points.length-2;first++)for(let second=first+2;second<points.length-1;second++){
-          if(segmentsIntersect(points[first],points[first+1],points[second],points[second+1]))return true;
+          if(segmentsIntersect(points[first],points[first+1],points[second],points[second+1]))intersections++;
+        }
+        return sharpReversals>=4||intersections>=2&&(sharpReversals>=2);
+      }
+      function scribbleTouchesExistingContent(page,points,stroke) {
+        const tolerance=Math.max(.012,brushWidth/Math.max(1,canvas.clientWidth)*1.25);
+        for(const candidate of page.strokes||[]){
+          if(candidate===stroke||!belongsToActiveLayer(page,candidate))continue;
+          if(pathsIntersectWithin(points,candidate.points||[],tolerance))return true;
+        }
+        for(const shape of page.shapes||[]){
+          if(!belongsToActiveLayer(page,shape))continue;
+          const x0=Math.min(shape.x,shape.x+(shape.w||0)),x1=Math.max(shape.x,shape.x+(shape.w||0));
+          const y0=Math.min(shape.y,shape.y+(shape.h||0)),y1=Math.max(shape.y,shape.y+(shape.h||0));
+          if(points.some(point=>point.x>=x0-tolerance&&point.x<=x1+tolerance&&point.y>=y0-tolerance&&point.y<=y1+tolerance))return true;
+        }
+        for(const text of page.texts||[]){
+          if(points.some(point=>Math.abs(point.x-text.x)<.16&&Math.abs(point.y-text.y)<.08))return true;
+        }
+        for(const image of page.images||[]){
+          const x0=image.x,y0=image.y,x1=image.x+(image.width||.5),y1=image.y+.24;
+          if(points.some(point=>point.x>=x0-tolerance&&point.x<=x1+tolerance&&point.y>=y0-tolerance&&point.y<=y1+tolerance))return true;
+        }
+        for(const note of page.notes||[]){
+          if(points.some(point=>Math.abs(point.x-note.x)<.12&&Math.abs(point.y-note.y)<.12))return true;
+        }
+        for(const tape of page.tapes||[]){
+          if(points.some(point=>point.x>=tape.x-tolerance&&point.x<=tape.x+(tape.w||.62)+tolerance&&point.y>=tape.y-tolerance&&point.y<=tape.y+(tape.h||.08)+tolerance))return true;
         }
         return false;
       }
@@ -2020,10 +2059,10 @@
       }
       function paintShapes(target,shapes,page=activePage()) {
         const drawingContext=target.getContext("2d");
-        const formatScale=page?paperFormatScale(page):1;
+        const viewScale=target===shapeCanvas?Math.max(.1,zoom/100):1;
         for (const shape of shapes) {
           drawingContext.strokeStyle = safeColor(shape.color,"#27354b");
-          drawingContext.lineWidth = Math.max(1,Number(shape.width)||2)*formatScale*(target.width/(target.clientWidth||1200));
+          drawingContext.lineWidth = Math.max(1,Number(shape.width)||2)*(target.width/(target.clientWidth||1200))*viewScale;
           drawingContext.beginPath();traceShape(drawingContext,shape,target.width,target.height);drawingContext.stroke();
         }
       }
@@ -2044,16 +2083,16 @@
       function paintStrokes(target, strokes,page=activePage()) {
         const drawingContext = target.getContext("2d");
         const ratio = target.clientWidth ? target.width / target.clientWidth : 1;
-        const formatScale=page?paperFormatScale(page):1;
+        const viewScale=target===canvas?Math.max(.1,zoom/100):1;
         for (const stroke of strokes) {
           if (!stroke.points?.length) continue;
           drawingContext.save();
           drawingContext.globalCompositeOperation = stroke.mode === "erase" ? "destination-out" : "source-over";
           drawingContext.globalAlpha = stroke.mode === "highlighter" ? 0.28 : stroke.mode === "pencil" ? 0.55 : stroke.mode === "laser" ? 0.72 : 1;
           drawingContext.strokeStyle = stroke.color; drawingContext.fillStyle = stroke.color;
-          const strokeWidth=stroke.width*formatScale;
-          drawingContext.lineWidth = strokeWidth * ratio; drawingContext.lineCap = "round"; drawingContext.lineJoin = "round";
-          drawingContext.setLineDash(stroke.mode === "dashed" ? [strokeWidth*ratio*3,strokeWidth*ratio*2] : stroke.mode === "dotted" ? [strokeWidth*ratio,strokeWidth*ratio*2] : []);
+          const strokeWidth=stroke.width;
+          drawingContext.lineWidth = strokeWidth * ratio * viewScale; drawingContext.lineCap = "round"; drawingContext.lineJoin = "round";
+          drawingContext.setLineDash(stroke.mode === "dashed" ? [strokeWidth*ratio*viewScale*3,strokeWidth*ratio*viewScale*2] : stroke.mode === "dotted" ? [strokeWidth*ratio*viewScale,strokeWidth*ratio*viewScale*2] : []);
           const points = smoothStrokePoints(stroke.points);
           const inkStyle = stroke.inkStyle || (stroke.mode === "pencil" ? "pencil" : "ballpoint");
           const pressureSensitive = ["pen","pencil"].includes(stroke.mode) && ["ballpoint","fountain","brush","pencil"].includes(inkStyle);
@@ -2814,7 +2853,10 @@
           redraw();persist();return;
         }
         const stroke=currentStroke,page=activePage();currentStroke=null;redoStack=[];
-        const penScribble=selectedToolGroup==="pen"&&state.penScribbleErase!==false&&isPenScribble(stroke.points);
+        const penScribble=selectedToolGroup==="pen"
+          &&state.penScribbleErase!==false
+          &&isPenScribble(stroke.points)
+          &&scribbleTouchesExistingContent(page,stroke.points,stroke);
         if(stroke.mode==="scribble"||penScribble){
           const eraserRadius=(selectedToolGroup==="eraser"?eraserSize:brushWidth)/Math.max(1,canvas.clientWidth);
           page.strokes=page.strokes.filter(candidate=>candidate!==stroke&&(!belongsToActiveLayer(page,candidate)||!pathsIntersectWithin(stroke.points,candidate.points||[],Math.max(.012,eraserRadius))));
@@ -3064,13 +3106,21 @@
       }
       function updateZoom() {
         const isWhiteboard=activeBook()?.kind==="whiteboard";
-        zoom=Math.max(isWhiteboard?40:70,Math.min(isWhiteboard?180:150,zoom));
+        zoom=Math.max(isWhiteboard?10:70,Math.min(isWhiteboard?800:150,zoom));
         $("#zoomLabel").textContent=`${zoom}%`;
         paper.style.transform="";
-        paper.style.maxHeight=zoom>100||isWhiteboard?"none":"100%";
-        paper.style.width=isWhiteboard?`${1200*zoom/100}px`:zoom>100?`${560*zoom/100}px`:`min(100%,${560*zoom/100}px)`;
-        paper.style.height=isWhiteboard?`${1000*zoom/100}px`:"";
+        paper.style.maxHeight=isWhiteboard?"none":zoom>100?"none":"100%";
+        if(isWhiteboard){
+          paper.style.width=`${4000*zoom/100}px`;
+          paper.style.height=`${4000*zoom/100}px`;
+        }else{
+          const page=activePage();
+          const baseWidth=560*dinPageScale(page);
+          paper.style.width=`${baseWidth*zoom/100}px`;
+          paper.style.height="";
+        }
         resizeCanvas();
+        if(zoom<=100){paperStage.scrollTop=0;paperStage.scrollLeft=0;}
       }
       $("#zoomInButton").addEventListener("click", () => { zoom += 10;updateZoom(); });
       $("#zoomOutButton").addEventListener("click", () => { zoom -= 10;updateZoom(); });
@@ -3079,6 +3129,9 @@
         event.preventDefault();zoom+=event.deltaY<0?5:-5;updateZoom();
       },{passive:false});
       function turnToPage(page,direction) {
+        zoom=100;
+        paperStage.scrollTop=0;
+        paperStage.scrollLeft=0;
         state.activePage=page.id;
         state.lastPages[state.activeBook]=page.id;
         selection={strokes:[],shapes:[],texts:[],images:[]};
@@ -3086,7 +3139,7 @@
         paper.classList.remove("page-flip-forward","page-flip-backward");
         void paper.offsetWidth;
         paper.classList.add(direction<0?"page-flip-forward":"page-flip-backward");
-        setTimeout(()=>paper.classList.remove("page-flip-forward","page-flip-backward"),300);
+        setTimeout(()=>paper.classList.remove("page-flip-forward","page-flip-backward"),420);
         persist();
       }
       function showPageAddAnimation() {
@@ -3111,7 +3164,15 @@
         if(touchPointers.size>=2){
           const [first,second]=Array.from(touchPointers.values()).slice(0,2);
           pinchStart={distance:Math.max(1,Math.hypot(second.x-first.x,second.y-first.y)),zoom};
+          pagePanStart=null;
           pinchOccurred=true;swipeStart=null;
+          event.preventDefault();
+          paperStage.setPointerCapture(event.pointerId);
+          return;
+        }
+        if(zoom>100||activeBook()?.kind==="whiteboard"){
+          pagePanStart={x:event.clientX,y:event.clientY,scrollTop:paperStage.scrollTop,scrollLeft:paperStage.scrollLeft};
+          swipeStart=null;
           event.preventDefault();
           paperStage.setPointerCapture(event.pointerId);
           return;
@@ -3122,17 +3183,28 @@
       paperStage.addEventListener("pointermove",event=>{
         if(!touchPointers.has(event.pointerId))return;
         touchPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
-        if(!pinchStart||touchPointers.size<2)return;
-        const [first,second]=Array.from(touchPointers.values()).slice(0,2);
-        const distance=Math.max(1,Math.hypot(second.x-first.x,second.y-first.y));
-        zoom=pinchStart.zoom*distance/pinchStart.distance;
-        updateZoom();event.preventDefault();
+        if(pinchStart&&touchPointers.size>=2){
+          const [first,second]=Array.from(touchPointers.values()).slice(0,2);
+          const distance=Math.max(1,Math.hypot(second.x-first.x,second.y-first.y));
+          zoom=pinchStart.zoom*distance/pinchStart.distance;
+          updateZoom();event.preventDefault();return;
+        }
+        if(pagePanStart&&touchPointers.size===1){
+          const deltaX=event.clientX-pagePanStart.x,deltaY=event.clientY-pagePanStart.y;
+          paperStage.scrollLeft=pagePanStart.scrollLeft-deltaX;
+          paperStage.scrollTop=pagePanStart.scrollTop-deltaY;
+          event.preventDefault();
+        }
       });
       paperStage.addEventListener("pointerup",event=>{
         touchPointers.delete(event.pointerId);
         if(pinchOccurred){
-          if(touchPointers.size<2){pinchStart=null;swipeStart=null;}
+          if(touchPointers.size<2){pinchStart=null;swipeStart=null;pagePanStart=null;}
           if(touchPointers.size===0)pinchOccurred=false;
+          return;
+        }
+        if(pagePanStart){
+          pagePanStart=null;
           return;
         }
         if(!swipeStart||swipeStart.pointerId!==event.pointerId)return;
@@ -3151,7 +3223,7 @@
       paperStage.addEventListener("pointercancel",event=>{
         touchPointers.delete(event.pointerId);
         if(swipeStart?.pointerId===event.pointerId)swipeStart=null;
-        if(touchPointers.size<2)pinchStart=null;
+        if(touchPointers.size<2){pinchStart=null;pagePanStart=null;}
         if(touchPointers.size===0)pinchOccurred=false;
       });
       window.addEventListener("resize", resizeCanvas);
