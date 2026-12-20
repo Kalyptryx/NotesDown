@@ -1,0 +1,11 @@
+com.notizraum.android.app-core-1.1.0-0 C:\Users\theod\.gradle\caches\8.14.3\transforms\430603cbf1a7d309b27ce0242129d9bb\transformed\core-1.1.0\res
+com.notizraum.android.app-annotation-experimental-1.4.1-1 C:\Users\theod\.gradle\caches\8.14.3\transforms\619b9d2b7571fa73225364ab34e080b3\transformed\annotation-experimental-1.4.1\res
+com.notizraum.android.app-webkit-1.13.0-2 C:\Users\theod\.gradle\caches\8.14.3\transforms\e4d3ecdb59a983dcdb38b223cab647d8\transformed\webkit-1.13.0\res
+com.notizraum.android.app-pngs-3 C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\build\generated\res\pngs\debug
+com.notizraum.android.app-resValues-4 C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\build\generated\res\resValues\debug
+com.notizraum.android.app-updated_navigation_xml-5 C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\build\generated\updated_navigation_xml\debug
+com.notizraum.android.app-packageDebugResources-6 C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\build\intermediates\incremental\debug\packageDebugResources\merged.dir
+com.notizraum.android.app-packageDebugResources-7 C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\build\intermediates\incremental\debug\packageDebugResources\stripped.dir
+com.notizraum.android.app-debug-8 C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\build\intermediates\merged_res\debug\mergeDebugResources
+com.notizraum.android.app-debug-9 C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\debug\res
+com.notizraum.android.app-main-10 C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\res

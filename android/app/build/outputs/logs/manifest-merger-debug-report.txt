@@ -1,0 +1,78 @@
+-- Merging decision tree log ---
+manifest
+ADDED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml:1:1-19:12
+INJECTED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml:1:1-19:12
+INJECTED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml:1:1-19:12
+INJECTED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml:1:1-19:12
+MERGED from [androidx.webkit:webkit:1.13.0] C:\Users\theod\.gradle\caches\8.14.3\transforms\e4d3ecdb59a983dcdb38b223cab647d8\transformed\webkit-1.13.0\AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.core:core:1.1.0] C:\Users\theod\.gradle\caches\8.14.3\transforms\430603cbf1a7d309b27ce0242129d9bb\transformed\core-1.1.0\AndroidManifest.xml:17:1-26:12
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.0] C:\Users\theod\.gradle\caches\8.14.3\transforms\557f56157b53879a536a6d85d56f6592\transformed\versionedparcelable-1.1.0\AndroidManifest.xml:17:1-27:12
+MERGED from [androidx.annotation:annotation-experimental:1.4.1] C:\Users\theod\.gradle\caches\8.14.3\transforms\619b9d2b7571fa73225364ab34e080b3\transformed\annotation-experimental-1.4.1\AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-runtime:2.0.0] C:\Users\theod\.gradle\caches\8.14.3\transforms\518ac7a4b5f8e450521f9eee16366d1a\transformed\lifecycle-runtime-2.0.0\AndroidManifest.xml:17:1-22:12
+	package
+		INJECTED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml
+	android:versionName
+		INJECTED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml
+	android:versionCode
+		INJECTED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml
+	xmlns:android
+		ADDED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml:1:11-69
+uses-permission#android.permission.RECORD_AUDIO
+ADDED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml:2:5-71
+	android:name
+		ADDED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml:2:22-68
+application
+ADDED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml:4:5-18:19
+INJECTED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml:4:5-18:19
+MERGED from [androidx.core:core:1.1.0] C:\Users\theod\.gradle\caches\8.14.3\transforms\430603cbf1a7d309b27ce0242129d9bb\transformed\core-1.1.0\AndroidManifest.xml:24:5-89
+MERGED from [androidx.core:core:1.1.0] C:\Users\theod\.gradle\caches\8.14.3\transforms\430603cbf1a7d309b27ce0242129d9bb\transformed\core-1.1.0\AndroidManifest.xml:24:5-89
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.0] C:\Users\theod\.gradle\caches\8.14.3\transforms\557f56157b53879a536a6d85d56f6592\transformed\versionedparcelable-1.1.0\AndroidManifest.xml:24:5-25:19
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.0] C:\Users\theod\.gradle\caches\8.14.3\transforms\557f56157b53879a536a6d85d56f6592\transformed\versionedparcelable-1.1.0\AndroidManifest.xml:24:5-25:19
+	android:extractNativeLibs
+		INJECTED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml
+	android:appComponentFactory
+		ADDED from [androidx.core:core:1.1.0] C:\Users\theod\.gradle\caches\8.14.3\transforms\430603cbf1a7d309b27ce0242129d9bb\transformed\core-1.1.0\AndroidManifest.xml:24:18-86
+	android:supportsRtl
+		ADDED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml:7:9-35
+	android:label
+		ADDED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml:6:9-34
+	android:allowBackup
+		ADDED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml:5:9-36
+	android:theme
+		ADDED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml:8:9-40
+activity#com.notizraum.android.MainActivity
+ADDED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml:9:9-17:20
+	android:exported
+		ADDED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml:12:13-36
+	android:configChanges
+		ADDED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml:11:13-74
+	android:name
+		ADDED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml:10:13-41
+intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
+ADDED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml:13:13-16:29
+action#android.intent.action.MAIN
+ADDED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml:14:17-69
+	android:name
+		ADDED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml:14:25-66
+category#android.intent.category.LAUNCHER
+ADDED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml:15:17-77
+	android:name
+		ADDED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml:15:27-74
+uses-sdk
+INJECTED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml
+INJECTED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml
+MERGED from [androidx.webkit:webkit:1.13.0] C:\Users\theod\.gradle\caches\8.14.3\transforms\e4d3ecdb59a983dcdb38b223cab647d8\transformed\webkit-1.13.0\AndroidManifest.xml:5:5-44
+MERGED from [androidx.webkit:webkit:1.13.0] C:\Users\theod\.gradle\caches\8.14.3\transforms\e4d3ecdb59a983dcdb38b223cab647d8\transformed\webkit-1.13.0\AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core:1.1.0] C:\Users\theod\.gradle\caches\8.14.3\transforms\430603cbf1a7d309b27ce0242129d9bb\transformed\core-1.1.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.core:core:1.1.0] C:\Users\theod\.gradle\caches\8.14.3\transforms\430603cbf1a7d309b27ce0242129d9bb\transformed\core-1.1.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.0] C:\Users\theod\.gradle\caches\8.14.3\transforms\557f56157b53879a536a6d85d56f6592\transformed\versionedparcelable-1.1.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.0] C:\Users\theod\.gradle\caches\8.14.3\transforms\557f56157b53879a536a6d85d56f6592\transformed\versionedparcelable-1.1.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.annotation:annotation-experimental:1.4.1] C:\Users\theod\.gradle\caches\8.14.3\transforms\619b9d2b7571fa73225364ab34e080b3\transformed\annotation-experimental-1.4.1\AndroidManifest.xml:5:5-44
+MERGED from [androidx.annotation:annotation-experimental:1.4.1] C:\Users\theod\.gradle\caches\8.14.3\transforms\619b9d2b7571fa73225364ab34e080b3\transformed\annotation-experimental-1.4.1\AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime:2.0.0] C:\Users\theod\.gradle\caches\8.14.3\transforms\518ac7a4b5f8e450521f9eee16366d1a\transformed\lifecycle-runtime-2.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime:2.0.0] C:\Users\theod\.gradle\caches\8.14.3\transforms\518ac7a4b5f8e450521f9eee16366d1a\transformed\lifecycle-runtime-2.0.0\AndroidManifest.xml:20:5-44
+	android:targetSdkVersion
+		INJECTED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from C:\Users\theod\OneDrive\002_Dokumente\001_Ablage\003_Programme_Spiele\003_Programme\Goodnotes2.0\android\app\src\main\AndroidManifest.xml

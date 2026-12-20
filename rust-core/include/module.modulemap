@@ -1,0 +1,4 @@
+module GoodnotesCore {
+    header "GoodnotesCore.h"
+    export *
+}

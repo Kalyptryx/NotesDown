@@ -1,0 +1,19 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.notizraum.android.app-mergeDebugResources-5:/values-gu/values-gu.xml",
+            "map": [
+                {
+                    "source": "C:\\Users\\theod\\.gradle\\caches\\8.14.3\\transforms\\430603cbf1a7d309b27ce0242129d9bb\\transformed\\core-1.1.0\\res\\values-gu\\values-gu.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "100",
+                        "endOffsets": "151"
+                    }
+                }
+            ]
+        }
+    ]
+}
