@@ -184,6 +184,10 @@
     .graph-overlay,.guide-overlay { position: absolute; z-index: 4; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
     .selection-box { position: absolute; z-index: 6; display: none; border: 1px dashed #4e77c8; background: #4e77c80a; touch-action: none; cursor: move; }
     .selection-box.visible { display: block; }
+    .lasso-actions { position:absolute; z-index:12; left:50%; bottom:-48px; display:flex; min-width:max-content; gap:3px; padding:5px; border:1px solid #dde5ef; border-radius:10px; background:#fff; box-shadow:0 8px 24px #26344924; transform:translateX(-50%); }
+    .lasso-actions button { display:grid; width:34px; height:34px; place-items:center; border:0; border-radius:7px; color:#536b8d; background:#fff; cursor:pointer; }
+    .lasso-actions button:hover { color:#315d98; background:#edf3fb; }
+    .lasso-actions button svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8; }
     .selection-handle { position: absolute; right: -6px; bottom: -6px; width: 12px; height: 12px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: #4e77c8; cursor: nwse-resize; }
     .draw-layer.erase { cursor: cell; }
     .drawing-toolbar { display: flex; min-height: 100px; flex-direction: column; justify-content: center; gap: 4px; padding: 6px 12px; border-top: 1px solid #e8eaee; background: #fff; }
@@ -962,7 +966,7 @@
           <svg class="guide-overlay hidden" id="guideOverlay" aria-hidden="true"></svg>
           <canvas class="shape-layer" id="shapeCanvas"></canvas>
           <canvas class="draw-layer" id="drawCanvas" aria-label="Zeichenfläche — mit Stift, Maus oder Touch schreiben"></canvas>
-          <div class="selection-box" id="selectionBox"><button class="selection-handle" id="selectionHandle" aria-label="Auswahlgröße ändern"></button></div>
+          <div class="selection-box" id="selectionBox"><button class="selection-handle" id="selectionHandle" aria-label="Auswahlgröße ändern"></button><div class="lasso-actions" id="lassoActions" aria-label="Auswahlaktionen"><button type="button" data-lasso-action="copy" title="Kopieren"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V5H5v11h3"/></svg></button><button type="button" data-lasso-action="duplicate" title="Duplizieren"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="12" height="12" rx="2"/><rect x="8" y="8" width="12" height="12" rx="2"/></svg></button><button type="button" data-lasso-action="rotate" title="Um 90° drehen"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 1-2.3-5.7"/><path d="M20 4v7h-7"/></svg></button><button type="button" data-lasso-action="delete" title="Löschen"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13"/></svg></button></div></div>
         </article>
         <div class="page-add-animation" id="pageAddAnimation" aria-hidden="true"><div class="page-add-animation-card"><span>+</span><strong>Neues Blatt</strong><small>Wird hinzugefügt …</small></div></div>
         <textarea class="document-editor soft-card hidden" id="textDocumentEditor" aria-label="Textdokument" placeholder="Beginne mit deiner Notiz …"></textarea>
@@ -1014,7 +1018,7 @@
   <input class="hidden" id="pdfInput" type="file" accept="application/pdf,.pdf">
   <input class="hidden" id="imageInput" type="file" accept="image/*">
   <input class="hidden" id="cameraInput" type="file" accept="image/*" capture="environment">
-  <input class="hidden" id="scanInput" type="file" accept="image/*" capture="environment">
+  <input class="hidden" id="scanInput" type="file" accept="image/*" multiple>
   <input class="hidden" id="backupInput" type="file" accept=".nrbackup,.json,application/vnd.notizraum.backup+json,application/json">
   <input class="hidden" id="studyImportInput" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain">
   <div id="overlayRoot"></div>
@@ -2461,7 +2465,7 @@
           });
         });
         $("#addPageCamera").addEventListener("click",()=>{closeModal();$("#cameraInput").click();});
-        $("#addPageScan").addEventListener("click",()=>{closeModal();$("#scanInput").click();});
+        $("#addPageScan").addEventListener("click",()=>{closeModal();openDocumentScanPicker();});
         $("#addPageImage").addEventListener("click",()=>{closeModal();$("#imageInput").click();});
         $("#addPagePdf").addEventListener("click",()=>{closeModal();$("#pdfInput").click();});
       }
@@ -2964,6 +2968,8 @@
             if(!shapeHoldMoved&&currentStroke){
               smartShapeReady=true;
               shapeHoldReady=true;
+              if(navigator.vibrate)navigator.vibrate(18);
+              toast("Form halten · jetzt weitermalen");
             }
           },550);
         }
@@ -3011,7 +3017,15 @@
         if (!currentStroke) return;
         clearTimeout(longPressTimer);
         shapeHoldStart=null;
-        if(currentStroke.lasso){const points=lassoPoints;lassoPoints=[];currentStroke=null;selectWithLasso(points);redraw();return;}
+        if(currentStroke.lasso){
+          const points=lassoPoints;
+          if(points.length>2){const first=points[0],last=points[points.length-1];if(Math.hypot(first.x-last.x,first.y-last.y)>.008)points.push({...first});}
+          lassoPoints=[];
+          currentStroke=null;
+          selectWithLasso(points);
+          redraw();
+          return;
+        }
         if(currentStroke.tape){
           const current=currentStroke;currentStroke=null;
           const x=Math.min(current.start.x,current.end.x),y=Math.min(current.start.y,current.end.y);
@@ -3038,11 +3052,11 @@
           page.strokes=page.strokes.filter(candidate=>candidate!==stroke&&(!belongsToActiveLayer(page,candidate)||!pathsIntersectWithin(stroke.points,candidate.points||[],Math.max(.012,eraserRadius))));
           selection={strokes:[],shapes:[],texts:[],images:[]};redraw();persist();toast(penScribble?"Kritzeln mit dem Stift · Tinte gelöscht":"Kritzelradierer angewendet");return;
         }
-        if(stroke.mode==="pen"&&smartShapeReady&&state.smartShapeRecognition!==false){
+        if(stroke.mode==="pen"&&shapeHoldReady&&shapeHoldMoved&&smartShapeReady&&state.smartShapeRecognition!==false){
           const recognized=recognizeShape(stroke.points);
-          if(recognized){page.strokes=page.strokes.filter(candidate=>candidate!==stroke);page.shapes=page.shapes||[];page.shapes.push({...recognized,color:stroke.color,width:stroke.width,layerId:stroke.layerId});shapeRedo=[];smartShapeReady=false;redraw();persist();toast("Form erkannt und begradigt");return;}
+          if(recognized){page.strokes=page.strokes.filter(candidate=>candidate!==stroke);page.shapes=page.shapes||[];page.shapes.push({...recognized,color:stroke.color,width:stroke.width,layerId:stroke.layerId});shapeRedo=[];smartShapeReady=false;shapeHoldReady=false;redraw();persist();toast("Form erkannt und begradigt");return;}
         }
-        smartShapeReady=false;redraw();
+        smartShapeReady=false;shapeHoldReady=false;redraw();
         if(stroke.mode==="laser"){setTimeout(()=>{const page=activeBook()?.pages.find(item=>item.id===state.activePage);if(page){page.strokes=page.strokes.filter(item=>item!==stroke);redraw();}},1000);}
         else persist();
       }
@@ -3182,6 +3196,29 @@
         else if(action==="restore-page")restoreTrashedPage();
       });
       document.addEventListener("pointerdown",event=>{
+        const lassoAction=event.target.closest("[data-lasso-action]");
+        if(lassoAction){
+          event.preventEvent?.();
+          event.preventDefault();
+          event.stopPropagation();
+          const action=lassoAction.dataset.lassoAction;
+          const page=activePage();
+          if(!page)return;
+          if(action==="copy"){
+            selectionClipboard=JSON.parse(JSON.stringify(selectedContent(page)));
+            toast("Auswahl kopiert");
+          }else if(action==="duplicate"){
+            pasteContent(selectedContent(page));
+            toast("Auswahl dupliziert");
+          }else if(action==="rotate"){
+            for(const index of selection.images){const image=page.images[index];if(image)image.rotation=((Number(image.rotation)||0)+90)%360;}
+            for(const index of selection.shapes){const shape=page.shapes[index];if(shape?.points){shape.points=shape.points.map(point=>({x:.5-(point.y-.5),y:.5+(point.x-.5)}));}}
+            persist();renderPaper();toast("Auswahl gedreht");
+          }else if(action==="delete"){
+            deleteSelection();
+            toast("Auswahl gelöscht");
+          }
+        }
         if(!event.target.closest(".toolbar-more-container"))setToolbarMoreOpen(false);
         document.querySelectorAll("details[open]").forEach(details=>{
           if(!details.contains(event.target))details.removeAttribute("open");
@@ -3212,6 +3249,13 @@
       $("#pdfInput").addEventListener("change", event => { importPdf(event.target.files[0]); event.target.value = ""; });
       $("#backupInput").addEventListener("change",event=>{importBackup(event.target.files[0]);event.target.value="";});
       $("#studyImportInput").addEventListener("change",event=>{importStudyCards(event.target.files[0]);event.target.value="";});
+      function openDocumentScanPicker() {
+        const isAppleDevice=/iPad|iPhone|iPod/.test(navigator.userAgent);
+        if(isAppleDevice){
+          toast("Dokumentenscan mit Rahmenerkennung ist in dieser Web-App nicht verfügbar. Verwende die native iPad-App oder wähle bereits gescannte Fotos aus.");
+        }
+        $("#scanInput").click();
+      }
       function importImageFile(file,mode="insert") {
         if(!file)return;
         const reader=new FileReader();reader.onerror=()=>toast("Das Bild konnte nicht gelesen werden.");
@@ -3234,7 +3278,12 @@
       }
       $("#imageInput").addEventListener("change",event=>{const file=event.target.files[0];event.target.value="";importImageFile(file);});
       $("#cameraInput").addEventListener("change",event=>{const file=event.target.files[0];event.target.value="";importImageFile(file);});
-      $("#scanInput").addEventListener("change",event=>{const file=event.target.files[0];event.target.value="";importImageFile(file,"scan");});
+      $("#scanInput").addEventListener("change",event=>{
+        const files=Array.from(event.target.files||[]);
+        event.target.value="";
+        if(!files.length)return;
+        for(const file of files)importImageFile(file,"scan");
+      });
       $("#exportButton").addEventListener("click", showExportOptions);
       function showExportOptions() {
         openModal(`<div class="modal-head"><div><h2>Als PDF exportieren</h2><p>Öffne den Druckdialog und sichere das gesamte Heft oder nur die aktuelle Seite als PDF.</p></div><button class="close-btn" data-close aria-label="Schließen">×</button></div><label class="field-label" for="exportScope">Umfang</label><select class="text-input" id="exportScope"><option value="book">Ganzes Notizbuch</option><option value="current">Aktuelle Seite</option></select><div class="modal-actions"><button class="btn" data-close>Abbrechen</button><button class="btn primary" id="startExport">PDF vorbereiten</button></div>`);
