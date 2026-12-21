@@ -1281,19 +1281,19 @@
       const escapeHtml = (value) => String(value).replace(/[&<>"']/g, char => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[char]));
       const templateFor = (id) => templates.find(template => template.id === id) || templates[1];
       function paperPattern(page,css) {
-        const width=Math.max(.2,(Number(page.lineWidth)||.7)*paperFormatScale(page));
+        const width=Math.max(.55,(Number(page.lineWidth)||.7)*paperFormatScale(page));
         if(css==="blank")return "none";
         if(page.template==="logarithmic"||page.template==="semi-logarithmic")return logarithmicPaperPattern(page);
         if(page.template==="number-line")return "none";
         if(page.template==="isometric")return `linear-gradient(30deg,var(--line-color) ${width}px,transparent ${width+0.5}px),linear-gradient(150deg,var(--line-color) ${width}px,transparent ${width+0.5}px)`;
         if(css==="graph")return `linear-gradient(var(--line-color) ${width}px,transparent ${width+0.5}px),linear-gradient(90deg,var(--line-color) ${width}px,transparent ${width+0.5}px)`;
         if(css==="dotted"){
-          const dotRadius=Math.max(.25,width*.52);
+          const dotRadius=Math.max(.45,width*.52);
           return `radial-gradient(circle,var(--line-color) ${dotRadius}px,transparent ${dotRadius+.3}px)`;
         }
         if(css==="music")return `repeating-linear-gradient(to bottom,transparent 0 calc(var(--staff-gap) - ${width}px),var(--line-color) calc(var(--staff-gap) - ${width}px) var(--staff-gap),transparent var(--staff-gap) calc(var(--staff-gap) * 5))`;
         if(page.lineStyle==="dotted"){
-          const dotRadius=Math.max(.25,width*.52);
+          const dotRadius=Math.max(.45,width*.52);
           return `radial-gradient(circle,var(--line-color) ${dotRadius}px,transparent ${dotRadius+.3}px)`;
         }
         if(page.lineStyle==="dashed"){
@@ -1597,6 +1597,12 @@
         paper.style.setProperty("--staff-gap",`${spacing}px`);
         paper.style.backgroundImage=paperPattern(page,template.css);
         paper.style.backgroundSize=physicalBackgroundSize(page,template.css);
+        const formatScale=dinPageScale(page);
+        const paperContent=$("#demoContent").parentElement;
+        paperContent.style.width=`${100/formatScale}%`;
+        paperContent.style.height=`${100/formatScale}%`;
+        paperContent.style.transform=`scale(${formatScale})`;
+        paperContent.style.transformOrigin="top left";
         renderPaperGuides(page);
         $("#demoContent").classList.toggle("hidden", !page.demo);
         const pdf = $("#pdfPreview");
@@ -2081,7 +2087,9 @@
       }
       function paintShapes(target,shapes,page=activePage()) {
         const drawingContext=target.getContext("2d");
-        const viewScale=target===shapeCanvas?Math.max(.1,zoom/100):1;
+        const viewScale=target===shapeCanvas
+          ?Math.max(.1,(zoom/100)*dinPageScale(page))
+          :1;
         for (const shape of shapes) {
           drawingContext.strokeStyle = safeColor(shape.color,"#27354b");
           drawingContext.lineWidth = Math.max(1,Number(shape.width)||2)*(target.width/(target.clientWidth||1200))*viewScale;
@@ -2105,7 +2113,9 @@
       function paintStrokes(target, strokes,page=activePage()) {
         const drawingContext = target.getContext("2d");
         const ratio = target.clientWidth ? target.width / target.clientWidth : 1;
-        const viewScale=target===canvas?Math.max(.1,zoom/100):1;
+        const viewScale=target===canvas
+          ?Math.max(.1,(zoom/100)*dinPageScale(page))
+          :1;
         for (const stroke of strokes) {
           if (!stroke.points?.length) continue;
           drawingContext.save();
@@ -2229,8 +2239,8 @@
         });
         input.focus({preventScroll:true});
       }
-      function showTemplateGallery() {
-        const page=state.screen==="editor"?activePage():null;
+      function showTemplateGallery(onApply=null) {
+        const page=onApply?null:(state.screen==="editor"?activePage():null);
         const defaults={template:"ruled",paperSize:"A4",paperColor:"#fffefa",lineColor:"#b8cadb",lineStyle:"solid",lineWidth:.8,lineSpacingMM:8,landscape:false,numberLineStart:0,numberLineEnd:10,numberLineStep:1,numberLineSubdivisions:5,...(page||state.paperDefaults||{})};
         const draft=JSON.parse(JSON.stringify(defaults));
         let gallerySpacingCustomized=false;
@@ -2253,7 +2263,7 @@
           openModal(`<div class="modal-head"><div><h2>Papier gestalten</h2><p>Sieh das Blatt in Original-Proportionen und passe Vorlage, Größe, Farbe und Ausrichtung an.</p></div><button class="close-btn" data-close aria-label="Schließen">×</button></div>
             <div class="gallery-paper-layout"><div class="gallery-preview-stage"><div class="gallery-paper-sheet ${draft.landscape?"landscape":""} ${draft.template==="cornell"?"gallery-cornell":""} ${draft.template==="ruled-right"?"gallery-right-ruled":""}" id="galleryPaperPreview" style="${previewStyle}">${draft.template==="ruled"||draft.template==="wide-ruled"||draft.template==="narrow-ruled"||draft.template==="fine-ruled"?'<i class="gallery-margin"></i>':draft.template==="ruled-right"?'<i class="gallery-margin right"></i>':""}${draft.template==="planner"?'<div class="gallery-planner-labels"><span>MO</span><span>DI</span><span>MI</span><span>DO</span><span>FR</span><span>SA</span><span>SO</span></div>':""}${draft.template==="number-line"?numberLineMarkup(draft):""}</div></div>
               <div class="gallery-controls"><label class="field-label" for="gallerySize">Blattgröße</label><select class="text-input" id="gallerySize">${paperSizes.map(size=>`<option value="${size}" ${size===draft.paperSize?"selected":""}>${size}</option>`).join("")}</select><label class="field-label" for="galleryOrientation">Ausrichtung</label><select class="text-input" id="galleryOrientation"><option value="portrait" ${draft.landscape?"":"selected"}>Hochformat</option><option value="landscape" ${draft.landscape?"selected":""}>Querformat</option></select><label class="field-label">Papierfarbe</label><div class="gallery-swatch-row">${paperSwatches}<label class="gallery-swatch" title="Eigene Papierfarbe" style="overflow:hidden"><input id="galleryPaperColor" type="color" value="${safeColor(draft.paperColor,"#fffefa")}" style="width:30px;height:30px;margin:-3px;border:0;padding:0;cursor:pointer"></label></div><label class="field-label">Linienfarbe</label><div class="gallery-swatch-row">${lineSwatches}<label class="gallery-swatch" title="Eigene Linienfarbe" style="overflow:hidden"><input id="galleryLineColor" type="color" value="${safeColor(draft.lineColor,"#b8cadb")}" style="width:30px;height:30px;margin:-3px;border:0;padding:0;cursor:pointer"></label></div><label class="field-label" for="gallerySpacing">Linienabstand (mm)</label><input class="text-input" id="gallerySpacing" type="number" min="4" max="18" step="0.5" value="${spacing}"><div class="numberline-controls ${draft.template==="number-line"?"":"hidden"}" id="galleryNumberLineControls"><strong>Zahlenstrahl-Skala</strong><div><label>Von<input id="galleryScaleStart" type="number" step="any" value="${draft.numberLineStart??0}"></label><label>Bis<input id="galleryScaleEnd" type="number" step="any" value="${draft.numberLineEnd??10}"></label><label>Schritt<input id="galleryScaleStep" type="number" min="0.01" step="any" value="${draft.numberLineStep??1}"></label><label>Unterteilungen<input id="galleryScaleSubdivisions" type="number" min="1" max="10" step="1" value="${draft.numberLineSubdivisions??5}"></label></div><small>Maximal 30 Hauptintervalle, damit Zahlen und Teilstriche lesbar bleiben.</small><span class="numberline-error hidden" id="galleryScaleError">Bereich, Schritt oder Unterteilungen sind ungültig.</span></div></div></div>
-            <label class="field-label">Vorlagen</label><div class="template-grid">${templateCards}</div><div class="source-box"><div><strong>Weitere Vorlagen von PaperGens</strong><p>PDF-Vorlagen lassen sich lokal importieren und als Papier verwenden.</p></div><a class="source-link" href="https://papergens.com/en/templates" target="_blank" rel="noopener noreferrer">PaperGens öffnen ↗</a></div><div class="modal-actions"><button class="btn" data-close>Abbrechen</button><button class="btn primary" id="applyGalleryPaper">${page?"Auf Seite anwenden":"Als Standard speichern"}</button></div>`);
+            <label class="field-label">Vorlagen</label><div class="template-grid">${templateCards}</div><div class="source-box"><div><strong>Weitere Vorlagen von PaperGens</strong><p>PDF-Vorlagen lassen sich lokal importieren und als Papier verwenden.</p></div><a class="source-link" href="https://papergens.com/en/templates" target="_blank" rel="noopener noreferrer">PaperGens öffnen ↗</a></div><div class="modal-actions"><button class="btn" data-close>Abbrechen</button><button class="btn primary" id="applyGalleryPaper">${onApply?"Seite hinzufügen":page?"Auf Seite anwenden":"Als Standard speichern"}</button></div>`);
           $("#overlayRoot .modal").classList.add("template-gallery-modal");
           const preview=$("#galleryPaperPreview");
           const refreshPreview=()=>{
@@ -2282,6 +2292,11 @@
           $("#overlayRoot").querySelectorAll("[data-select-template]").forEach(button=>button.addEventListener("click",()=>{draft.template=button.dataset.selectTemplate;if(!gallerySpacingCustomized)draft.lineSpacingMM=defaultSpacingForTemplate(draft.template);drawGallery();}));
           $("#applyGalleryPaper").addEventListener("click",()=>{
             if(draft.template==="number-line"&&!numberLineSettings(draft)){toast("Prüfe Zahlenbereich, Schrittweite und Unterteilungen.");return;}
+            if(onApply){
+              closeModal();
+              onApply({...draft});
+              return;
+            }
             const destination=page||state.paperDefaults;
             Object.assign(destination,{template:draft.template,paperSize:draft.paperSize,paperColor:safeColor(draft.paperColor,"#fffefa"),lineColor:safeColor(draft.lineColor,"#b8cadb"),lineStyle:draft.lineStyle||"solid",lineWidth:draft.lineWidth||.8,lineSpacingMM:Math.max(4,Math.min(18,Number(draft.lineSpacingMM)||8)),landscape:!!draft.landscape,numberLineStart:draft.numberLineStart??0,numberLineEnd:draft.numberLineEnd??10,numberLineStep:draft.numberLineStep??1,numberLineSubdivisions:draft.numberLineSubdivisions??5});
             if(page)page.demo=false;
@@ -2336,12 +2351,33 @@
           addPage(button.dataset.addPageTemplate,index);
         }));
         $("#showAllPageTemplates").addEventListener("click",event=>{
-          const list=$("#allPageTemplates"),expanded=list.classList.toggle("collapsed");
-          event.currentTarget.setAttribute("aria-expanded",String(!expanded));
-          const label=event.currentTarget.querySelector("span");
-          if(label)label.textContent=expanded?"Mehr Vorlagen …":"Weniger Vorlagen";
-          const chevron=event.currentTarget.querySelector(".action-chevron");
-          if(chevron)chevron.innerHTML=expanded?'<path d="m9 18 6-6-6-6"/>':'<path d="m6 9 6 6 6-6"/>';
+          closeModal();
+          showTemplateGallery(draft=>{
+            const targetBook=activeBook();
+            if(!targetBook)return;
+            const targetIndex=selectedPosition==="last"
+              ?targetBook.pages.length
+              :Math.max(0,Math.min(targetBook.pages.length,currentIndex+(selectedPosition==="after"?1:0)));
+            addPage(draft.template,targetIndex);
+            const newPage=activePage();
+            if(newPage){
+              Object.assign(newPage,{
+                paperSize:draft.paperSize,
+                landscape:!!draft.landscape,
+                paperColor:safeColor(draft.paperColor,"#fffefa"),
+                lineColor:safeColor(draft.lineColor,"#b8cadb"),
+                lineStyle:draft.lineStyle||"solid",
+                lineWidth:Math.max(.5,Math.min(3,Number(draft.lineWidth)||.8)),
+                lineSpacingMM:Math.max(4,Math.min(18,Number(draft.lineSpacingMM)||8)),
+                numberLineStart:draft.numberLineStart??0,
+                numberLineEnd:draft.numberLineEnd??10,
+                numberLineStep:draft.numberLineStep??1,
+                numberLineSubdivisions:draft.numberLineSubdivisions??5
+              });
+              persist();
+              renderAll();
+            }
+          });
         });
         $("#addPageCamera").addEventListener("click",()=>{closeModal();$("#cameraInput").click();});
         $("#addPageScan").addEventListener("click",()=>{closeModal();$("#scanInput").click();});
@@ -3146,7 +3182,8 @@
           const [baseWidth,baseHeight]=physical[page.paperSize]||physical.A4;
           const pageWidth=page.landscape?baseHeight:baseWidth,pageHeight=page.landscape?baseWidth:baseHeight;
           const images=(page.images||[]).map(image=>`<img class="page-image" src="${image.src}" alt="" style="left:${image.x*100}%;top:${image.y*100}%;width:${image.width*100}%;max-width:none;max-height:none;transform:rotate(${Number(image.rotation)||0}deg)">`).join("");
-          const texts=(page.texts||[]).map(text=>{const decoration=[text.underline?"underline":"",text.strike?"line-through":""].filter(Boolean).join(" ")||"none",align=["left","center","right"].includes(text.align)?text.align:"left";return `<div class="page-text" style="left:${text.x*100}%;top:${text.y*100}%;font-size:${text.size}px;font-family:${escapeHtml(text.font)};font-weight:${text.bold?"700":"400"};font-style:${text.italic?"italic":"normal"};text-decoration:${decoration};text-align:${align};color:${safeColor(text.color,"#27354b")}">${escapeHtml(text.value)}</div>`}).join("");
+          const formatScale=dinPageScale(page);
+          const texts=(page.texts||[]).map(text=>{const decoration=[text.underline?"underline":"",text.strike?"line-through":""].filter(Boolean).join(" ")||"none",align=["left","center","right"].includes(text.align)?text.align:"left";return `<div class="page-text" style="left:${text.x*100}%;top:${text.y*100}%;font-size:${text.size*formatScale}px;font-family:${escapeHtml(text.font)};font-weight:${text.bold?"700":"400"};font-style:${text.italic?"italic":"normal"};text-decoration:${decoration};text-align:${align};color:${safeColor(text.color,"#27354b")}">${escapeHtml(text.value)}</div>`}).join("");
           const notes=(page.notes||[]).map(note=>`<div class="sticky-note" style="left:${note.x*100}%;top:${note.y*100}%;background:${safeColor(note.color,"#fff1ad")}">${escapeHtml(note.text)}</div>`).join("");
           const tapes=(page.tapes||[]).map(tape=>`<div class="tape-strip${tape.revealed?" revealed":""}" style="left:${tape.x*100}%;top:${tape.y*100}%;width:${tape.w*100}%;height:${Math.max(3,tape.h*100)}%;background:${tape.revealed?"#fff8df":safeColor(tape.color,"#c9dbf2")}">${tape.revealed?escapeHtml(tape.text):"Antippen zum Aufdecken"}</div>`).join("");
           const guides=page.template==="cornell"?'<div class="paper-guide-label">Stichworte</div><i class="paper-guide-line cornell-divider"></i><i class="paper-guide-line cornell-summary"></i>':page.template==="planner"?`<div class="planner-grid">${["Mo","Di","Mi","Do","Fr","Sa","So"].map(day=>`<span>${day}</span>`).join("")}${Array.from({length:35},()=>"<span></span>").join("")}</div>`:"";
@@ -3189,7 +3226,8 @@
         }
         document.querySelectorAll("#textLayer .page-text").forEach(element=>{
           const baseSize=Number(element.dataset.baseFontSize)||12;
-          element.style.fontSize=`${baseSize*zoomScale}px`;
+          const formatScale=dinPageScale(activePage());
+          element.style.fontSize=`${baseSize*formatScale*zoomScale}px`;
         });
         resizeCanvas();
         if(zoom<=100){paperStage.scrollTop=0;paperStage.scrollLeft=0;}
