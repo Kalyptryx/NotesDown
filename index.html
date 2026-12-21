@@ -87,7 +87,7 @@
     .outline-row:hover { background: #f3f6fb; }
     .outline-row span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .outline-remove { border: 0; color: #a0a9b5; background: transparent; cursor: pointer; }
-    .page-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; text-align: left; border: 1px solid transparent; border-radius: 9px; background: transparent; cursor: pointer; }
+    .page-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; text-align: left; border: 1px solid transparent; border-radius: 9px; background: transparent; cursor: pointer; contain: layout paint style; }
     .page-item { position:relative; }
     .page-menu { margin-left:auto; padding:4px 6px; border:0; border-radius:6px; color:#8994a4; background:transparent; opacity:0; cursor:pointer; }
     .page-item:hover .page-menu,.page-item:focus-within .page-menu { opacity:1; }
@@ -117,10 +117,10 @@
     .saved-dot { width: 6px; height: 6px; border-radius: 50%; background: #68ba92; }
     .export-btn { display: flex; align-items: center; gap: 7px; padding: 8px 11px; border: 1px solid #e4e7ed; border-radius: 8px; background: #fff; font-size: 10px; font-weight: 600; cursor: pointer; }
     .export-btn:hover { border-color: #c5d3ed; color: var(--blue); }
-    .paper-stage { position: relative; display: grid; flex: 1; min-height: 0; place-items: center; overflow: auto; padding: 18px; touch-action: none; }
+    .paper-stage { position: relative; display: grid; flex: 1; min-height: 0; place-items: center; overflow: auto; padding: 18px; touch-action: pan-x pan-y; overscroll-behavior: contain; }
     .paper-stage.is-zoomed { place-items: start center; }
-    .paper-stage.document-mode { touch-action: pan-y; }
-    .paper { position: relative; overflow: hidden; width: min(100%, 560px); max-height: 100%; aspect-ratio: .707; border: 1px solid #e5e2dc; border-radius: 4px; background-color: var(--paper); box-shadow: 0 2px 4px #202a3710,0 18px 52px #202a3722; touch-action: none; }
+    .paper-stage.document-mode { touch-action: pan-x pan-y; }
+    .paper { position: relative; overflow: hidden; width: min(100%, 560px); max-height: 100%; aspect-ratio: .707; border: 1px solid #e5e2dc; border-radius: 4px; background-color: var(--paper); box-shadow: 0 2px 4px #202a3710,0 18px 52px #202a3722; touch-action: pan-x pan-y; }
     .page-add-animation { position: absolute; z-index: 12; inset: 0; display: grid; place-items: center; overflow: hidden; background: #e8edf477; opacity: 0; pointer-events: none; }
     .page-add-animation.active { animation: page-add-backdrop .62s ease both; }
     .page-add-animation-card { position: relative; display: grid; width: 118px; height: 156px; place-content: center; justify-items: center; gap: 8px; border: 1px solid #e1ded7; border-radius: 5px; background: linear-gradient(to bottom,transparent 15px,#c5d2df 15.5px,transparent 16px); background-color: #fffefa; background-size: 100% 19px; box-shadow: 0 14px 36px #2634492d; transform-origin: left center; }
@@ -164,7 +164,7 @@
     .demo-note { display: inline-block; margin-top: 9px; padding: 6px 9px; border-left: 2px solid #aeb8e6; border-radius: 0 5px 5px 0; color: #53617a; background: #f1f3fb; font-family: Georgia,serif; font-size: 9px; }
     .pdf-preview { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; border: 0; background: white; }
     .pdf-missing { position: absolute; z-index: 5; inset: auto 8% 7%; padding: 10px 12px; border: 1px solid #e8dfc7; border-radius: 8px; color: #756647; background: #fffaf0ed; font-size: 10px; text-align: center; }
-    .draw-layer { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .draw-layer { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; touch-action: pan-x pan-y; cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     .editor-open .paper,
     .editor-open .paper-stage,
     .editor-open .canvas-workspace,
@@ -203,6 +203,18 @@
     .lasso-actions button svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8; }
     .selection-handle { position: absolute; right: -6px; bottom: -6px; width: 12px; height: 12px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: #4e77c8; cursor: nwse-resize; }
     .draw-layer.erase { cursor: cell; }
+    .eraser-cursor {
+      position: absolute;
+      z-index: 18;
+      display: none;
+      border: 1.5px solid rgba(73,95,120,.75);
+      border-radius: 50%;
+      background: rgba(255,255,255,.18);
+      box-shadow: 0 2px 10px rgba(38,52,73,.12), inset 0 0 0 1px rgba(255,255,255,.8);
+      pointer-events: none;
+      transform: translate(-50%,-50%);
+    }
+    .eraser-cursor.visible { display:block; }
     .drawing-toolbar { display: flex; min-height: 100px; flex-direction: column; justify-content: center; gap: 4px; padding: 6px 12px; border-top: 1px solid #e8eaee; background: #fff; }
     .editor-tools { display: flex; align-items: center; justify-content: center; gap: 3px; }
     .tool-options { display: flex; min-height: 35px; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
@@ -1155,6 +1167,7 @@
           <svg class="guide-overlay hidden" id="guideOverlay" aria-hidden="true"></svg>
           <canvas class="shape-layer" id="shapeCanvas"></canvas>
           <canvas class="draw-layer" id="drawCanvas" aria-label="Zeichenfläche — mit Stift, Maus oder Touch schreiben"></canvas>
+          <div class="eraser-cursor" id="eraserCursor" aria-hidden="true"></div>
           <div class="selection-box" id="selectionBox"><button class="selection-handle" id="selectionHandle" aria-label="Auswahlgröße ändern"></button><div class="lasso-actions" id="lassoActions" aria-label="Auswahlaktionen"><button type="button" data-lasso-action="copy" title="Kopieren"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V5H5v11h3"/></svg></button><button type="button" data-lasso-action="duplicate" title="Duplizieren"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="12" height="12" rx="2"/><rect x="8" y="8" width="12" height="12" rx="2"/></svg></button><button type="button" data-lasso-action="rotate" title="Um 90° drehen"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 1-2.3-5.7"/><path d="M20 4v7h-7"/></svg></button><button type="button" data-lasso-action="delete" title="Löschen"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13"/></svg></button></div></div>
         </article>
         <div class="page-add-animation" id="pageAddAnimation" aria-hidden="true"><div class="page-add-animation-card"><span>+</span><strong>Neues Blatt</strong><small>Wird hinzugefügt …</small></div></div>
@@ -1507,6 +1520,10 @@
       const activeBook = () => state.books.find(book => book.id === state.activeBook) || state.books[0];
       const activePage = () => activeBook()?.pages.find(page => page.id === state.activePage) || activeBook()?.pages[0];
       const escapeHtml = (value) => String(value).replace(/[&<>"']/g, char => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[char]));
+      const runWhenIdle = callback => {
+        if(typeof requestIdleCallback==="function")requestIdleCallback(callback,{timeout:350});
+        else setTimeout(callback,80);
+      };
       const templateFor = (id) => templates.find(template => template.id === id) || templates[1];
       function paperPattern(page,css) {
         const width=Math.max(.55,(Number(page.lineWidth)||.7)*paperFormatScale(page));
@@ -1583,7 +1600,7 @@
             const data=JSON.stringify(state,(key,value)=>key==="pdfUrl"&&String(value||"").startsWith("blob:")?undefined:value);
             localStorage.setItem(STORAGE_KEY,data);
             $("#saveLabel").textContent="Gespeichert";
-            requestIdleCallback(()=>refreshPageMiniature(state.activePage),{timeout:300});
+            runWhenIdle(()=>refreshPageMiniature(state.activePage));
           }
           catch { $("#saveLabel").textContent = "Speicher voll"; toast("Der Browser-Speicher ist voll. Exportiere deine Notizen regelmäßig."); }
         }, 240);
@@ -1779,7 +1796,24 @@
             <span><span class="mini-name">${page.bookmark?"★ ":""}${escapeHtml(page.outlineTitle ? `◆ ${page.outlineTitle}` : page.title || `Seite ${index + 1}`)}</span><br><span class="mini-detail">${escapeHtml(page.paperSize || "A4")}${page.landscape ? " · Quer" : " · Hoch"} · ${escapeHtml(templateFor(page.template).name)}</span></span>
             <button class="page-menu" data-page-action="${escapeHtml(page.id)}" aria-label="Seite ${index+1} verwalten" title="Seitenaktionen">···</button>
           </div>`).join("");
-        pageList.querySelectorAll("[data-mini-page]").forEach(mini=>{const page=book.pages.find(item=>item.id===mini.dataset.miniPage);if(page)renderPageMiniature(page,mini);});
+        const lazyMiniatures=pageList.querySelectorAll("[data-mini-page]");
+        if("IntersectionObserver" in window){
+          const miniObserver=new IntersectionObserver(entries=>{
+            entries.forEach(entry=>{
+              if(!entry.isIntersecting)return;
+              const mini=entry.target;
+              const page=book.pages.find(item=>item.id===mini.dataset.miniPage);
+              if(page)renderPageMiniature(page,mini);
+              miniObserver.unobserve(mini);
+            });
+          },{root:pageList,rootMargin:"80px"});
+          lazyMiniatures.forEach(mini=>miniObserver.observe(mini));
+        }else{
+          lazyMiniatures.forEach(mini=>{
+            const page=book.pages.find(item=>item.id===mini.dataset.miniPage);
+            if(page)runWhenIdle(()=>renderPageMiniature(page,mini));
+          });
+        }
         const outline=book.pages.map((page,index)=>({page,index})).filter(item=>item.page.outlineTitle);
         $("#outlineList").innerHTML=outline.map(({page,index})=>`<div class="outline-row"><button data-outline-page="${escapeHtml(page.id)}" style="flex:1;overflow:hidden;border:0;text-align:left;color:inherit;background:transparent;cursor:pointer">◆ ${escapeHtml(page.outlineTitle)} <small>· S. ${index+1}</small></button><button class="outline-remove" data-remove-outline="${escapeHtml(page.id)}" title="Aus Gliederung entfernen">×</button></div>`).join("") || `<div class="empty-note" style="padding:8px">Noch keine Gliederungspunkte.</div>`;
         const currentIndex=book.pages.findIndex(item=>item.id===state.activePage);
@@ -2223,7 +2257,7 @@
       function resizeCanvas() {
         const rect = paper.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
-        const ratio = Math.min(4, Math.max(3, window.devicePixelRatio || 1));
+        const ratio = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
         const nextWidth = Math.round(rect.width * ratio), nextHeight = Math.round(rect.height * ratio);
         if (canvas.width !== nextWidth || canvas.height !== nextHeight) {
           canvas.width = nextWidth; canvas.height = nextHeight;
@@ -3239,14 +3273,23 @@
         return !layer||layer.visible!==false;
       }
       function eraseStrokeAtPoint(page,point,radius) {
-        page.strokes=page.strokes.filter(stroke=>{
-          if(!belongsToActiveLayer(page,stroke)||!isItemVisible(page,stroke))return true;
+        const kept=[];
+        for(const stroke of page.strokes||[]){
+          if(!belongsToActiveLayer(page,stroke)||!isItemVisible(page,stroke)){kept.push(stroke);continue;}
           const points=stroke.points||[];
-          if(!points.length)return true;
-          const hit=points.some(dot=>Math.hypot(dot.x-point.x,dot.y-point.y)<=radius)
-            ||pathsIntersectWithin([{x:point.x-radius,y:point.y},{x:point.x+radius,y:point.y}],points,radius);
-          return !hit;
-        });
+          if(!points.length){kept.push(stroke);continue;}
+          let segment=[];
+          for(const dot of points){
+            if(Math.hypot(dot.x-point.x,dot.y-point.y)>radius){
+              segment.push(dot);
+            }else{
+              if(segment.length>=2)kept.push({...stroke,points:[...segment],id:makeId()});
+              segment=[];
+            }
+          }
+          if(segment.length>=2)kept.push({...stroke,points:segment});
+        }
+        page.strokes=kept;
         page.shapes=(page.shapes||[]).filter(shape=>{
           if(!belongsToActiveLayer(page,shape)||!isItemVisible(page,shape))return true;
           const x0=Math.min(shape.x,shape.x+(shape.w||0))-radius;
@@ -3411,6 +3454,25 @@
         if (event.pointerType === "pen" || event.pointerType === "mouse") finishStroke();
       });
       canvas.addEventListener("contextmenu", event => event.preventDefault());
+      function updateEraserCursor(event) {
+        const cursor=$("#eraserCursor");
+        if(!cursor||selectedToolGroup!=="eraser")return;
+        const bounds=canvas.getBoundingClientRect();
+        const diameter=Math.max(12,eraserSize*2);
+        cursor.style.width=`${diameter}px`;
+        cursor.style.height=`${diameter}px`;
+        cursor.style.left=`${event.clientX-bounds.left}px`;
+        cursor.style.top=`${event.clientY-bounds.top}px`;
+        cursor.classList.add("visible");
+      }
+      canvas.addEventListener("pointerenter",updateEraserCursor);
+      canvas.addEventListener("pointermove",updateEraserCursor);
+      canvas.addEventListener("pointerleave",()=>{
+        $("#eraserCursor")?.classList.remove("visible");
+      });
+      canvas.addEventListener("pointerup",()=>{
+        if(selectedToolGroup!=="eraser")$("#eraserCursor")?.classList.remove("visible");
+      });
       $("#selectionBox").addEventListener("pointerdown",event=>{
         if(!selection.bounds)return;event.preventDefault();event.stopPropagation();$("#selectionBox").setPointerCapture(event.pointerId);
         const page=activePage(),clone=value=>JSON.parse(JSON.stringify(value));
@@ -3765,14 +3827,9 @@
           paperStage.setPointerCapture(event.pointerId);
           return;
         }
-        if(zoom>100||activeBook()?.kind==="whiteboard"){
-          pagePanStart={x:event.clientX,y:event.clientY,scrollTop:paperStage.scrollTop,scrollLeft:paperStage.scrollLeft};
-          swipeStart=null;
-          event.preventDefault();
-          paperStage.setPointerCapture(event.pointerId);
-          return;
-        }
-        swipeStart={x:event.clientX,y:event.clientY,pointerId:event.pointerId};
+        pagePanStart={x:event.clientX,y:event.clientY,scrollTop:paperStage.scrollTop,scrollLeft:paperStage.scrollLeft};
+        swipeStart=null;
+        event.preventDefault();
         paperStage.setPointerCapture(event.pointerId);
       });
       paperStage.addEventListener("pointermove",event=>{
