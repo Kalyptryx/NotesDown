@@ -1308,14 +1308,15 @@
         return page.landscape?[dimensions[1],dimensions[0]]:dimensions;
       }
       function physicalBackgroundSize(page, css) {
+        const [widthMM,heightMM]=paperDimensions(page);
         const spacingMM=Math.max(4,Math.min(18,Number(page.lineSpacingMM)||defaultSpacingForTemplate(page.template)));
         if(page.template==="number-line")return "100% 100%";
         if(page.template==="logarithmic")return "11.111% 11.111%";
         if(page.template==="semi-logarithmic")return "11.111% 11.111%";
-        if(page.template==="isometric")return `${spacingMM/210*172}% ${spacingMM/297*172}%`;
-        if(css==="graph"||css==="dotted"||page.lineStyle==="dotted")return `${spacingMM/210*100}% ${spacingMM/297*100}%`;
-        if(css==="music")return `100% ${spacingMM/297*500}%`;
-        return `100% ${spacingMM/297*100}%`;
+        if(page.template==="isometric")return `${spacingMM/widthMM*172}% ${spacingMM/heightMM*172}%`;
+        if(css==="graph"||css==="dotted"||page.lineStyle==="dotted")return `${spacingMM/widthMM*100}% ${spacingMM/heightMM*100}%`;
+        if(css==="music")return `100% ${spacingMM/heightMM*500}%`;
+        return `100% ${spacingMM/heightMM*100}%`;
       }
       function paperSpacingPixels(page) {
         const [,heightMM]=paperDimensions(page);
@@ -1598,14 +1599,6 @@
         paper.style.setProperty("--staff-gap",`${spacing}px`);
         paper.style.backgroundImage=paperPattern(page,template.css);
         paper.style.backgroundSize=physicalBackgroundSize(page,template.css);
-        const formatScale=dinPageScale(page);
-        paper.style.setProperty("--format-scale",String(formatScale));
-        paper.style.setProperty("--display-scale",String(formatScale*zoom/100));
-        const demoContent=$("#demoContent");
-        demoContent.style.width=`${100/formatScale}%`;
-        demoContent.style.height=`${100/formatScale}%`;
-        demoContent.style.transform=`scale(${formatScale})`;
-        demoContent.style.transformOrigin="top left";
         renderPaperGuides(page);
         $("#demoContent").classList.toggle("hidden", !page.demo);
         const pdf = $("#pdfPreview");
@@ -1624,9 +1617,7 @@
           const decoration=[text.underline?"underline":"",text.strike?"line-through":""].filter(Boolean).join(" ")||"none";
           const align=["left","center","right"].includes(text.align)?text.align:"left";
           const baseSize=Math.max(8,Math.min(96,text.size));
-          const formatScale=dinPageScale(page);
-          const zoomScale=zoom/100;
-          return `<div class="page-text" data-base-font-size="${baseSize}" style="left:${text.x*100}%;top:${text.y*100}%;font-size:${baseSize*formatScale*zoomScale}px;font-family:${escapeHtml(text.font)};font-weight:${text.bold?"700":"400"};font-style:${text.italic?"italic":"normal"};text-decoration:${decoration};text-align:${align};color:${safeColor(text.color,"#27354b")}">${escapeHtml(text.value)}</div>`;
+          return `<div class="page-text" data-base-font-size="${baseSize}" style="left:${text.x*100}%;top:${text.y*100}%;font-size:${baseSize}px;font-family:${escapeHtml(text.font)};font-weight:${text.bold?"700":"400"};font-style:${text.italic?"italic":"normal"};text-decoration:${decoration};text-align:${align};color:${safeColor(text.color,"#27354b")}">${escapeHtml(text.value)}</div>`;
         }).join("");
         renderPageObjects(page);
         renderGraphOverlay(page);
@@ -2103,7 +2094,7 @@
       function paintShapes(target,shapes,page=activePage()) {
         const drawingContext=target.getContext("2d");
         const viewScale=target===shapeCanvas
-          ?Math.max(.1,(zoom/100)*dinPageScale(page))
+          ?Math.max(.1,zoom/100)
           :1;
         for (const shape of shapes) {
           drawingContext.strokeStyle = safeColor(shape.color,"#27354b");
@@ -2129,7 +2120,7 @@
         const drawingContext = target.getContext("2d");
         const ratio = target.clientWidth ? target.width / target.clientWidth : 1;
         const viewScale=target===canvas
-          ?Math.max(.1,(zoom/100)*dinPageScale(page))
+          ?Math.max(.1,zoom/100)
           :1;
         for (const stroke of strokes) {
           if (!stroke.points?.length) continue;
@@ -3234,20 +3225,20 @@
         paper.style.setProperty("--display-scale",String(formatScale*zoomScale));
         $("#paperStage").classList.toggle("is-zoomed",zoom>100||isWhiteboard);
         paper.style.transform="";
-        paper.style.maxHeight=isWhiteboard?"none":zoom>100?"none":"100%";
+        paper.style.maxHeight="none";
         if(isWhiteboard){
           paper.style.width=`${4000*zoom/100}px`;
           paper.style.height=`${4000*zoom/100}px`;
         }else{
           const page=activePage();
+          const [widthMM,heightMM]=paperDimensions(page);
           const baseWidth=560*dinPageScale(page);
           paper.style.width=`${baseWidth*zoomScale}px`;
-          paper.style.height="";
+          paper.style.height=`${baseWidth*zoomScale*(page.landscape?widthMM/heightMM:heightMM/widthMM)}px`;
         }
         document.querySelectorAll("#textLayer .page-text").forEach(element=>{
           const baseSize=Number(element.dataset.baseFontSize)||12;
-          const formatScale=dinPageScale(activePage());
-          element.style.fontSize=`${baseSize*formatScale*zoomScale}px`;
+          element.style.fontSize=`${baseSize*zoomScale}px`;
         });
         resizeCanvas();
         if(zoom<=100){paperStage.scrollTop=0;paperStage.scrollLeft=0;}
