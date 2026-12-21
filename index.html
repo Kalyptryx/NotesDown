@@ -1599,10 +1599,13 @@
         paper.style.backgroundImage=paperPattern(page,template.css);
         paper.style.backgroundSize=physicalBackgroundSize(page,template.css);
         const formatScale=dinPageScale(page);
-        $("#demoContent").style.width=`${100/formatScale}%`;
-        $("#demoContent").style.height=`${100/formatScale}%`;
-        $("#demoContent").style.transform=`scale(${formatScale})`;
-        $("#demoContent").style.transformOrigin="top left";
+        paper.style.setProperty("--format-scale",String(formatScale));
+        paper.style.setProperty("--display-scale",String(formatScale*zoom/100));
+        const demoContent=$("#demoContent");
+        demoContent.style.width=`${100/formatScale}%`;
+        demoContent.style.height=`${100/formatScale}%`;
+        demoContent.style.transform=`scale(${formatScale})`;
+        demoContent.style.transformOrigin="top left";
         renderPaperGuides(page);
         $("#demoContent").classList.toggle("hidden", !page.demo);
         const pdf = $("#pdfPreview");
@@ -1621,7 +1624,9 @@
           const decoration=[text.underline?"underline":"",text.strike?"line-through":""].filter(Boolean).join(" ")||"none";
           const align=["left","center","right"].includes(text.align)?text.align:"left";
           const baseSize=Math.max(8,Math.min(96,text.size));
-          return `<div class="page-text" data-base-font-size="${baseSize}" style="left:${text.x*100}%;top:${text.y*100}%;font-size:${baseSize}px;font-family:${escapeHtml(text.font)};font-weight:${text.bold?"700":"400"};font-style:${text.italic?"italic":"normal"};text-decoration:${decoration};text-align:${align};color:${safeColor(text.color,"#27354b")}">${escapeHtml(text.value)}</div>`;
+          const formatScale=dinPageScale(page);
+          const zoomScale=zoom/100;
+          return `<div class="page-text" data-base-font-size="${baseSize}" style="left:${text.x*100}%;top:${text.y*100}%;font-size:${baseSize*formatScale*zoomScale}px;font-family:${escapeHtml(text.font)};font-weight:${text.bold?"700":"400"};font-style:${text.italic?"italic":"normal"};text-decoration:${decoration};text-align:${align};color:${safeColor(text.color,"#27354b")}">${escapeHtml(text.value)}</div>`;
         }).join("");
         renderPageObjects(page);
         renderGraphOverlay(page);
@@ -3224,6 +3229,9 @@
         zoom=Math.max(isWhiteboard?10:70,Math.min(isWhiteboard?800:150,zoom));
         $("#zoomLabel").textContent=`${zoom}%`;
         const zoomScale=zoom/100;
+        const formatScale=isWhiteboard?1:dinPageScale(activePage());
+        paper.style.setProperty("--format-scale",String(formatScale));
+        paper.style.setProperty("--display-scale",String(formatScale*zoomScale));
         $("#paperStage").classList.toggle("is-zoomed",zoom>100||isWhiteboard);
         paper.style.transform="";
         paper.style.maxHeight=isWhiteboard?"none":zoom>100?"none":"100%";
