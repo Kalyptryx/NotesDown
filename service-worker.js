@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "notizraum-app-v19";
+const CACHE_NAME = "notizraum-app-v26";
 const APP_ROOT = new URL("./", self.location.href);
 const APP_SHELL = [
   "./",
@@ -44,20 +44,23 @@ self.addEventListener("fetch", event => {
 
   if (request.mode === "navigate") {
     event.respondWith(
+      caches.match(request).then(cached => {
+        if (cached) return cached;
+        return caches.match(new URL("index.html", APP_ROOT).href).then(shell => {
+          if (shell) return shell;
+          return fetch(request);
+        });
+      })
+    );
+    event.waitUntil(
       fetch(request)
         .then(response => {
           if (response.ok) {
-            event.waitUntil(
-              caches.open(CACHE_NAME)
-                .then(cache => cache.put(request, response.clone()))
-            );
+            return caches.open(CACHE_NAME)
+              .then(cache => cache.put(request, response.clone()));
           }
-          return response;
         })
-        .catch(async () => (
-          await caches.match(request)
-          || await caches.match(new URL("index.html", APP_ROOT).href)
-        ))
+        .catch(() => undefined)
     );
     return;
   }
