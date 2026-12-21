@@ -4,13 +4,20 @@
   "short_name": "Notizraum",
   "description": "Ein lokales, interaktives Notizbuch für deine Ideen.",
   "lang": "de",
-  "start_url": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "prefer_related_applications": false,
   "orientation": "any",
   "background_color": "#f5f6f9",
   "theme_color": "#f5f6f8",
   "icons": [
+    {
+      "src": "./icons/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
       "src": "./icons/icon-192.png",
       "sizes": "192x192",

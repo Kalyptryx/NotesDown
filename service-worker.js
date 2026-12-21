@@ -1,11 +1,12 @@
 "use strict";
 
-const CACHE_NAME = "notizraum-app-v11";
+const CACHE_NAME = "notizraum-app-v15";
 const APP_ROOT = new URL("./", self.location.href);
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
+  "./icons/icon-180.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
 ];

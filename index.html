@@ -2,15 +2,20 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f6f8">
   <meta name="description" content="Notizraum ist ein lokales, interaktives Notizbuch für Browser, iPad und installierbare Web-Apps.">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Notizraum">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="application-name" content="Notizraum">
+  <meta name="format-detection" content="telephone=no">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./icons/icon-180.png">
   <title>Notizraum — deine Notizen</title>
   <style>
     :root {
@@ -27,6 +32,7 @@
     }
 
     * { box-sizing: border-box; }
+    html,body { overscroll-behavior:none; -webkit-tap-highlight-color:transparent; }
     body { margin: 0; min-width: 760px; min-height: 100vh; color: var(--ink); background: #f5f6f9; }
     button, input { font: inherit; }
     button { color: inherit; }
@@ -146,9 +152,34 @@
     .pdf-preview { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; border: 0; background: white; }
     .pdf-missing { position: absolute; z-index: 5; inset: auto 8% 7%; padding: 10px 12px; border: 1px solid #e8dfc7; border-radius: 8px; color: #756647; background: #fffaf0ed; font-size: 10px; text-align: center; }
     .draw-layer { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .editor-open .paper,
+    .editor-open .paper-stage,
+    .editor-open .canvas-workspace,
+    .editor-open #demoContent,
+    .editor-open #textLayer,
+    .editor-open #imageLayer,
+    .editor-open .paper-text,
+    .editor-open .page-text {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-user-drag: none;
+    }
+    .editor-open .page-text,
+    .editor-open #demoContent {
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      backface-visibility: hidden;
+    }
+    .editor-open .draw-layer { touch-action: pan-x pan-y; }
+    .paper-stage.is-zoomed { touch-action: pan-x pan-y; }
     .shape-layer { position: absolute; z-index: 4; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .image-layer,.text-layer { position: absolute; z-index: 3; inset: 0; overflow: hidden; pointer-events: none; }
-    .page-image { position: absolute; max-width: 45%; max-height: 32%; object-fit: contain; }
+    .page-image { position: absolute; max-width: 45%; max-height: 32%; object-fit: contain; pointer-events: auto; touch-action: pan-x pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .page-image.selected { outline: 2px dashed #557ec2; outline-offset: 4px; filter: drop-shadow(0 4px 8px #27415a28); }
+    .image-editor-preview { display:grid; width:180px; max-width:100%; height:150px; place-items:center; margin:0 auto 15px; overflow:hidden; border:1px solid #e5e9ef; border-radius:12px; background:radial-gradient(circle,#eef2f7 1px,transparent 1.2px) 0 0/12px 12px,#fafbfc; }
+    .image-editor-preview img { max-width:80%; max-height:80%; object-fit:contain; }
     .page-text { position: absolute; max-width: 76%; color: #253044; white-space: pre-wrap; overflow-wrap: anywhere; pointer-events: none; }
     .graph-overlay,.guide-overlay { position: absolute; z-index: 4; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
     .selection-box { position: absolute; z-index: 6; display: none; border: 1px dashed #4e77c8; background: #4e77c80a; touch-action: none; cursor: move; }
@@ -1612,7 +1643,14 @@
           activePdfUrl = null; pdf.classList.add("hidden"); pdf.removeAttribute("data");
           missingPdf.classList.toggle("hidden", !page.pdfPreviewSessionOnly);
         }
-        $("#imageLayer").innerHTML = (page.images || []).map(image => `<img class="page-image" src="${image.src}" alt="" style="left:${image.x*100}%;top:${image.y*100}%;width:${image.width*100}%;max-width:none;max-height:none;transform:rotate(${Number(image.rotation)||0}deg)">`).join("");
+        $("#imageLayer").innerHTML = (page.images || []).map((image,index) => `<img class="page-image${selection.images.includes(index)? " selected":""}" data-image-index="${index}" src="${escapeHtml(image.src)}" alt="" draggable="false" style="left:${image.x*100}%;top:${image.y*100}%;width:${image.width*100}%;max-width:none;max-height:none;transform:rotate(${Number(image.rotation)||0}deg)">`).join("");
+        $("#imageLayer").querySelectorAll("[data-image-index]").forEach(element=>{
+          element.addEventListener("click",event=>{
+            event.preventDefault();
+            event.stopPropagation();
+            showImageEditor(Number(element.dataset.imageIndex));
+          });
+        });
         $("#textLayer").innerHTML = (page.texts || []).map(text => {
           const decoration=[text.underline?"underline":"",text.strike?"line-through":""].filter(Boolean).join(" ")||"none";
           const align=["left","center","right"].includes(text.align)?text.align:"left";
@@ -1626,6 +1664,44 @@
         redoStack = [];
         resizeCanvas();
         redraw();
+      }
+      function showImageEditor(imageIndex) {
+        const page=activePage();
+        if(!page?.images?.[imageIndex])return;
+        const image=page.images[imageIndex];
+        selection={strokes:[],shapes:[],texts:[],images:[imageIndex]};
+        renderSelectionBox();
+        openModal(`
+          <div class="modal-head"><div><h2>Bild bearbeiten</h2><p>Position, Größe und Ausrichtung des ausgewählten Bildes ändern.</p></div><button class="close-btn" data-close aria-label="Schließen">×</button></div>
+          <div class="image-editor-preview"><img src="${escapeHtml(image.src)}" alt="" style="transform:rotate(${Number(image.rotation)||0}deg)"></div>
+          <div class="gallery-controls">
+            <label class="field-label" for="imageWidth">Größe (%)</label><input class="text-input" id="imageWidth" type="range" min="10" max="90" step="1" value="${Math.round((Number(image.width)||.5)*100)}">
+            <div class="book-creation-fields">
+              <div><label class="field-label" for="imageX">Waagerecht (%)</label><input class="text-input" id="imageX" type="number" min="0" max="100" step="1" value="${Math.round((Number(image.x)||0)*100)}"></div>
+              <div><label class="field-label" for="imageY">Senkrecht (%)</label><input class="text-input" id="imageY" type="number" min="0" max="100" step="1" value="${Math.round((Number(image.y)||0)*100)}"></div>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn" id="rotateImageLeftEditor">↶ 90°</button>
+            <button class="btn" id="rotateImageRightEditor">↷ 90°</button>
+            <button class="btn" id="duplicateImageEditor">Duplizieren</button>
+            <button class="btn danger" id="deleteImageEditor">Löschen</button>
+            <button class="btn primary" id="applyImageEditor">Übernehmen</button>
+          </div>
+        `);
+        $("#overlayRoot .modal").classList.add("small");
+        const preview=$("#overlayRoot .image-editor-preview img");
+        $("#imageWidth").addEventListener("input",event=>{preview.style.maxWidth=`${event.target.value}%`;});
+        $("#rotateImageLeftEditor").addEventListener("click",()=>{image.rotation=((Number(image.rotation)||0)-90+360)%360;preview.style.transform=`rotate(${image.rotation}deg)`;});
+        $("#rotateImageRightEditor").addEventListener("click",()=>{image.rotation=((Number(image.rotation)||0)+90)%360;preview.style.transform=`rotate(${image.rotation}deg)`;});
+        $("#duplicateImageEditor").addEventListener("click",()=>{page.images.push({...image,id:makeId(),src:image.src,x:Math.min(.85,(Number(image.x)||0)+.04),y:Math.min(.85,(Number(image.y)||0)+.04)});persist();renderPaper();closeModal();toast("Bild dupliziert");});
+        $("#deleteImageEditor").addEventListener("click",()=>{page.images.splice(imageIndex,1);selection={strokes:[],shapes:[],texts:[],images:[]};persist();renderPaper();closeModal();toast("Bild gelöscht");});
+        $("#applyImageEditor").addEventListener("click",()=>{
+          image.width=Math.max(.1,Math.min(.9,Number($("#imageWidth").value)/100));
+          image.x=Math.max(0,Math.min(.95,Number($("#imageX").value)/100));
+          image.y=Math.max(0,Math.min(.95,Number($("#imageY").value)/100));
+          persist();renderPaper();closeModal();toast("Bild aktualisiert");
+        });
       }
       function renderPageObjects(page) {
         const root=$("#paperObjects");
@@ -1846,7 +1922,7 @@
       function resizeCanvas() {
         const rect = paper.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
-        const ratio = window.devicePixelRatio || 1;
+        const ratio = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
         const nextWidth = Math.round(rect.width * ratio), nextHeight = Math.round(rect.height * ratio);
         if (canvas.width !== nextWidth || canvas.height !== nextHeight) {
           canvas.width = nextWidth; canvas.height = nextHeight;
@@ -3138,7 +3214,6 @@
       $("#studyImportInput").addEventListener("change",event=>{importStudyCards(event.target.files[0]);event.target.value="";});
       function importImageFile(file,mode="insert") {
         if(!file)return;
-        if(file.size>2*1024*1024){toast("Bitte für die Browser-Vorschau ein Bild unter 2 MB auswählen.");return;}
         const reader=new FileReader();reader.onerror=()=>toast("Das Bild konnte nicht gelesen werden.");
         reader.onload=()=>{
           const image={src:reader.result,x:.22,y:.22,width:.5};
@@ -3281,14 +3356,14 @@
       const paperStage=$("#paperStage");
       paperStage.addEventListener("pointerdown",event=>{
         if(event.pointerType==="mouse"&&zoom>100&&state.screen==="editor"){
-          if(event.target.closest("button,input,textarea,select,.sticky-note,.tape-strip,.selection-box"))return;
+          if(event.target.closest("button,input,textarea,select,.sticky-note,.tape-strip,.selection-box,.page-image"))return;
           pagePanStart={x:event.clientX,y:event.clientY,scrollTop:paperStage.scrollTop,scrollLeft:paperStage.scrollLeft};
           event.preventDefault();
           paperStage.setPointerCapture(event.pointerId);
         }
       });
       paperStage.addEventListener("pointerdown",event=>{
-        if(event.pointerType!=="touch"||state.screen!=="editor"||["text","study-set"].includes(activeBook()?.kind)||event.target.closest("button,input,textarea,select,.sticky-note,.tape-strip,.selection-box"))return;
+        if(event.pointerType!=="touch"||state.screen!=="editor"||["text","study-set"].includes(activeBook()?.kind)||event.target.closest("button,input,textarea,select,.sticky-note,.tape-strip,.selection-box,.page-image"))return;
         touchPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
         if(touchPointers.size>=2){
           const [first,second]=Array.from(touchPointers.values()).slice(0,2);
