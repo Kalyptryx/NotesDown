@@ -2205,7 +2205,7 @@
         for (const stroke of strokes) {
           if (!stroke.points?.length) continue;
           drawingContext.save();
-          drawingContext.globalCompositeOperation = stroke.mode === "erase" ? "destination-out" : "source-over";
+          drawingContext.globalCompositeOperation = "source-over";
           drawingContext.globalAlpha = stroke.inkStyle === "pencil" ? 0.55
             : stroke.inkStyle === "brush" ? 0.32
             : stroke.inkStyle === "fountain" ? 0.92
@@ -2935,6 +2935,24 @@
         const layer=(page.layers||[]).find(candidate=>candidate.id===layerId);
         return !layer||layer.visible!==false;
       }
+      function eraseStrokeAtPoint(page,point,radius) {
+        page.strokes=page.strokes.filter(stroke=>{
+          if(!belongsToActiveLayer(page,stroke)||!isItemVisible(page,stroke))return true;
+          const points=stroke.points||[];
+          if(!points.length)return true;
+          const hit=points.some(dot=>Math.hypot(dot.x-point.x,dot.y-point.y)<=radius)
+            ||pathsIntersectWithin([{x:point.x-radius,y:point.y},{x:point.x+radius,y:point.y}],points,radius);
+          return !hit;
+        });
+        page.shapes=(page.shapes||[]).filter(shape=>{
+          if(!belongsToActiveLayer(page,shape)||!isItemVisible(page,shape))return true;
+          const x0=Math.min(shape.x,shape.x+(shape.w||0))-radius;
+          const x1=Math.max(shape.x,shape.x+(shape.w||0))+radius;
+          const y0=Math.min(shape.y,shape.y+(shape.h||0))-radius;
+          const y1=Math.max(shape.y,shape.y+(shape.h||0))+radius;
+          return !(point.x>=x0&&point.x<=x1&&point.y>=y0&&point.y<=y1);
+        });
+      }
       canvas.addEventListener("pointerdown", event => {
         event.preventDefault();
         document.getSelection()?.removeAllRanges();
@@ -2952,12 +2970,19 @@
         if (selectedToolGroup === "eraser" && eraseMode === "stroke") {
           const page = activePage(); const radius = eraserSize / Math.max(1,canvas.clientWidth);
           page.strokes = page.strokes.filter(stroke => !belongsToActiveLayer(page,stroke)||!stroke.points?.some(dot => Math.hypot(dot.x-point.x,dot.y-point.y)<radius));
-          selection={strokes:[],shapes:[],texts:[],images:[]};redraw();persist();currentStroke=null;return;
+          page.shapes=(page.shapes||[]).filter(shape=>{
+            if(!belongsToActiveLayer(page,shape))return true;
+            const x0=Math.min(shape.x,shape.x+(shape.w||0))-radius,x1=Math.max(shape.x,shape.x+(shape.w||0))+radius;
+            const y0=Math.min(shape.y,shape.y+(shape.h||0))-radius,y1=Math.max(shape.y,shape.y+(shape.h||0))+radius;
+            return !(point.x>=x0&&point.x<=x1&&point.y>=y0&&point.y<=y1);
+          });
+          selection={strokes:[],shapes:[],texts:[],images:[]};scheduleRedraw();persist();currentStroke=null;return;
         }
         const penType=activePenType;
         const mode=selectedToolGroup==="eraser"?(eraseMode==="scribble"?"scribble":"erase"):selectedToolGroup==="laser"?"laser":penType==="pencil"?"pencil":activeTool==="dotted"||activeTool==="dashed"?activeTool:"pen";
         currentStroke={mode,inkStyle:penType,color:selectedToolGroup==="laser"?"#ef4857":activeColor,width:selectedToolGroup==="eraser"?eraserSize:brushWidth,layerId:activeLayerId,points:[point]};
-        activePage().strokes.push(currentStroke); redraw();
+        if(selectedToolGroup!=="eraser"||eraseMode==="scribble")activePage().strokes.push(currentStroke);
+        redraw();
         smartShapeReady=false;
         shapeHoldReady=false;
         shapeHoldMoved=false;
@@ -2979,6 +3004,14 @@
         if (!currentStroke) return;
         if(currentStroke.lasso){lassoPoints.push(pointFromEvent(event));scheduleShapePreview();return;}
         if(currentStroke.shape||currentStroke.tape){currentStroke.end=pointFromEvent(event);scheduleShapePreview();return;}
+        if(selectedToolGroup==="eraser"&&eraseMode==="precision"){
+          const point=pointFromEvent(event);
+          const radius=eraserSize/Math.max(1,canvas.clientWidth);
+          eraseStrokeAtPoint(activePage(),point,radius);
+          scheduleRedraw();
+          persist();
+          return;
+        }
         appendStrokeSamples(event);
         scheduleRedraw();
         if(shapeHoldStart){
@@ -3043,6 +3076,11 @@
           redraw();persist();return;
         }
         const stroke=currentStroke,page=activePage();currentStroke=null;redoStack=[];
+        if(selectedToolGroup==="eraser"&&eraseMode==="precision"){
+          persist();
+          scheduleRedraw();
+          return;
+        }
         const penScribble=selectedToolGroup==="pen"
           &&state.penScribbleErase!==false
           &&isPenScribble(stroke.points)
