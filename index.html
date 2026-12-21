@@ -214,11 +214,11 @@
     .template-semi-log { background-image:repeating-linear-gradient(90deg,transparent 0 17px,#b8cadb99 17px 18px,transparent 18px 26px),repeating-linear-gradient(0deg,transparent 0 9px,#b8cadb99 9px 10px); background-size:100px 40px; }
     .template-numberline { background-image:linear-gradient(to bottom,transparent 18%,#9fb0c2 18.5%,transparent 19%,transparent 38%,#9fb0c2 38.5%,transparent 39%,transparent 58%,#9fb0c2 58.5%,transparent 59%,transparent 78%,#9fb0c2 78.5%,transparent 79%); }
     .template-numberline::after { position:absolute; inset:12% 8%; background:repeating-linear-gradient(90deg,transparent 0 8px,#9fb0c277 8px 9px,transparent 9px 16px); content:""; mask-image:linear-gradient(transparent 0 17%,#000 18% 19%,transparent 20% 37%,#000 38% 39%,transparent 40% 57%,#000 58% 59%,transparent 60% 77%,#000 78% 79%,transparent 80%); }
-    .modal-backdrop { position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; padding: 20px; background: #19263a5c; backdrop-filter: blur(3px); }
-    .modal { width: min(650px,100%); max-height: min(690px,90vh); overflow: auto; padding: 23px; border: 1px solid #ffffffa1; border-radius: 16px; background: #fff; box-shadow: 0 25px 80px #1f2c4040; }
+    .modal-backdrop { position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; padding: 20px; background: #19263a5c; backdrop-filter: blur(8px); }
+    .modal { width: min(650px,100%); max-height: min(690px,92vh); overflow: auto; padding: 24px; border: 1px solid #ffffffa1; border-radius: 18px; background: #fff; box-shadow: 0 28px 90px #1f2c4052; scrollbar-width: thin; scrollbar-color:#cbd3df transparent; }
     .modal.small { width: min(410px,100%); }
     .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; margin-bottom: 17px; }
-    .modal-head h2 { margin: 0; font-size: 17px; letter-spacing: -.3px; }
+    .modal-head h2 { margin: 0; font-size: 18px; letter-spacing: -.4px; }
     .modal-head p { margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
     .close-btn { display: grid; width: 30px; height: 30px; flex: 0 0 auto; place-items: center; border: 0; border-radius: 8px; background: #f3f5f8; color: #758196; cursor: pointer; }
     .template-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(125px,1fr)); gap: 12px; }
@@ -288,7 +288,7 @@
     .page-insert-position button { min-height:32px; border:0; border-radius:7px; color:#7a8798; background:transparent; font-size:9px; font-weight:600; cursor:pointer; }
     .page-insert-position button.selected { color:#355d93; background:#fff; box-shadow:0 1px 4px #25354a14; }
     .page-gallery-section { margin:12px 0 7px; color:#788494; font-size:10px; font-weight:700; }
-    .recent-page-templates { display:flex; gap:12px; overflow-x:auto; padding:3px 1px 9px; }
+    .recent-page-templates { display:flex; gap:10px; overflow-x:auto; padding:4px 2px 12px; scroll-snap-type:x proximity; scrollbar-width:thin; }
     .recent-page-template { display:grid; width:90px; flex:0 0 90px; justify-items:center; gap:5px; padding:7px 5px; border:1px solid transparent; border-radius:10px; background:transparent; cursor:pointer; }
     .recent-page-template:hover { border-color:#dbe5f4; background:#f8faff; }
     .recent-page-template strong { max-width:100%; overflow:hidden; color:#526177; font-size:9px; font-weight:600; text-overflow:ellipsis; white-space:nowrap; }
@@ -298,10 +298,10 @@
     .page-template-grid.collapsed { display:none; }
     .page-template-toggle { width:100%; margin:8px 0 3px; padding:9px 10px; border:1px solid #e6eaf0; border-radius:9px; color:#50627a; background:#fff; font-size:10px; text-align:left; cursor:pointer; }
     .page-template-toggle:hover { border-color:#cddbf1; background:#fafdff; }
-    .page-add-actions { display:grid; gap:0; margin-top:14px; padding:2px 10px; border:1px solid #e9edf2; border-radius:11px; background:#fff; }
-    .page-add-actions button { display:flex; min-height:41px; align-items:center; gap:10px; border:0; color:#43536a; background:transparent; font-size:10px; text-align:left; cursor:pointer; }
+    .page-add-actions { display:grid; gap:0; margin-top:14px; overflow:hidden; padding:4px 8px; border:1px solid #e9edf2; border-radius:14px; background:#fff; box-shadow:0 8px 22px #2634490a; }
+    .page-add-actions button { display:flex; min-height:46px; align-items:center; gap:10px; border:0; border-radius:9px; color:#43536a; background:transparent; font-size:11px; text-align:left; cursor:pointer; }
     .page-add-actions button + button { border-top:1px solid #eef0f3; }
-    .page-add-actions button:hover { color:#315d98; }
+    .page-add-actions button:hover { color:#315d98; background:#f6f8fc; }
     .page-add-actions button:focus-visible,.page-template-card:focus-visible,.recent-page-template:focus-visible,.page-insert-position button:focus-visible { outline:2px solid #7396d4; outline-offset:2px; }
     .page-add-actions svg { width:17px; height:17px; flex:0 0 auto; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.7; }
     .page-add-actions button > span:nth-of-type(1) { flex:1; }
@@ -312,7 +312,7 @@
     .page-add-actions #allPageTemplates .page-template-card { grid-template-columns:42px minmax(0,1fr); min-height:68px; gap:8px; padding:7px; }
     .page-add-actions #allPageTemplates .page-template-preview { width:40px; height:54px; }
     .page-add-note { margin:7px 2px 0; color:#929cab; font-size:9px; line-height:1.45; }
-    .page-add-modal { width:min(540px,100%); max-height:min(760px,92vh); padding:22px; }
+    .page-add-modal { width:min(560px,100%); max-height:min(760px,92vh); padding:22px; }
     .page-add-modal .modal-head { margin-bottom:12px; }
     .page-add-modal .page-gallery-section { margin:10px 0 5px; }
     .page-add-modal .recent-page-templates { gap:8px; }
@@ -1267,6 +1267,8 @@
       const bookList = $("#bookList"), pageList = $("#pageList"), paper = $("#paper");
       const canvas = $("#drawCanvas"), ctx = canvas.getContext("2d", { willReadFrequently: true });
       const shapeCanvas = $("#shapeCanvas"), shapeCtx = shapeCanvas.getContext("2d");
+      const inkCacheCanvas = document.createElement("canvas");
+      let inkCacheKey = "";
       let activeTool = "pen", activePenType = "fountain", activeColor = "#27354b", brushWidth = 3.5, eraserSize = 24, redoStack = [], selectedToolGroup = "pen", activeShape = "line", eraseMode = "precision";
       let activeHomeSection="documents",homeListView=false,homeSortDescending=false;
       let activeLayerId="layer-ink",studyCardIndex=0,studyCardRevealed=false;
@@ -1306,15 +1308,14 @@
         return page.landscape?[dimensions[1],dimensions[0]]:dimensions;
       }
       function physicalBackgroundSize(page, css) {
-        const [widthMM,heightMM]=paperDimensions(page);
         const spacingMM=Math.max(4,Math.min(18,Number(page.lineSpacingMM)||defaultSpacingForTemplate(page.template)));
         if(page.template==="number-line")return "100% 100%";
-        if(page.template==="logarithmic")return `${100/Math.max(1,widthMM/10)}% ${100/Math.max(1,heightMM/10)}%`;
-        if(page.template==="semi-logarithmic")return `${100/Math.max(1,widthMM/10)}% ${100/Math.max(1,heightMM/10)}%`;
-        if(page.template==="isometric")return `${spacingMM/widthMM*172}% ${spacingMM/heightMM*172}%`;
-        if(css==="graph"||css==="dotted"||page.lineStyle==="dotted")return `${spacingMM/widthMM*100}% ${spacingMM/heightMM*100}%`;
-        if(css==="music")return `100% ${spacingMM/heightMM*500}%`;
-        return `100% ${spacingMM/heightMM*100}%`;
+        if(page.template==="logarithmic")return "11.111% 11.111%";
+        if(page.template==="semi-logarithmic")return "11.111% 11.111%";
+        if(page.template==="isometric")return `${spacingMM/210*172}% ${spacingMM/297*172}%`;
+        if(css==="graph"||css==="dotted"||page.lineStyle==="dotted")return `${spacingMM/210*100}% ${spacingMM/297*100}%`;
+        if(css==="music")return `100% ${spacingMM/297*500}%`;
+        return `100% ${spacingMM/297*100}%`;
       }
       function paperSpacingPixels(page) {
         const [,heightMM]=paperDimensions(page);
@@ -1598,11 +1599,10 @@
         paper.style.backgroundImage=paperPattern(page,template.css);
         paper.style.backgroundSize=physicalBackgroundSize(page,template.css);
         const formatScale=dinPageScale(page);
-        const paperContent=$("#demoContent").parentElement;
-        paperContent.style.width=`${100/formatScale}%`;
-        paperContent.style.height=`${100/formatScale}%`;
-        paperContent.style.transform=`scale(${formatScale})`;
-        paperContent.style.transformOrigin="top left";
+        $("#demoContent").style.width=`${100/formatScale}%`;
+        $("#demoContent").style.height=`${100/formatScale}%`;
+        $("#demoContent").style.transform=`scale(${formatScale})`;
+        $("#demoContent").style.transformOrigin="top left";
         renderPaperGuides(page);
         $("#demoContent").classList.toggle("hidden", !page.demo);
         const pdf = $("#pdfPreview");
@@ -1866,7 +1866,17 @@
         const page = activePage();
         if (!page) return;
         const visibleLayers=new Set((page.layers||[]).filter(layer=>layer.visible!==false).map(layer=>layer.id));
-        paintStrokes(canvas,(page.strokes||[]).filter(stroke=>!stroke.layerId||visibleLayers.has(stroke.layerId)),page);
+        const cacheKey=`${page.id}|${(page.strokes||[]).length}|${(page.shapes||[]).length}|${[...visibleLayers].join(",")}|${currentStroke?"live":"done"}`;
+        if(inkCacheCanvas.width!==canvas.width||inkCacheCanvas.height!==canvas.height||inkCacheKey!==cacheKey){
+          inkCacheCanvas.width=canvas.width;
+          inkCacheCanvas.height=canvas.height;
+          const cacheContext=inkCacheCanvas.getContext("2d");
+          cacheContext.clearRect(0,0,inkCacheCanvas.width,inkCacheCanvas.height);
+          paintStrokes(inkCacheCanvas,(page.strokes||[]).filter(stroke=>stroke!==currentStroke&&(!stroke.layerId||visibleLayers.has(stroke.layerId))),page);
+          inkCacheKey=cacheKey;
+        }
+        ctx.drawImage(inkCacheCanvas,0,0);
+        if(currentStroke?.points?.length)paintStrokes(canvas,[currentStroke],page);
         drawShapes((page.shapes||[]).filter(shape=>!shape.layerId||visibleLayers.has(shape.layerId)));
       }
       let redrawFrame = 0;
@@ -2170,7 +2180,7 @@
         }
       }
       function smoothStrokePoints(points) {
-        if (points.length < 3) return points;
+        if (points.length < 3 || points.length > 180) return points;
         const smoothed = [points[0]];
         const steps = 4;
         for (let index = 0; index < points.length - 1; index++) {
@@ -2330,7 +2340,6 @@
           <div class="recent-page-templates">${recentCards}</div>
           <div class="page-add-actions">
             <button type="button" id="showAllPageTemplates" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v6h5M9 14h7m-7 4h7"/></svg><span>Mehr Vorlagen …</span><svg class="action-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
-            <div class="page-template-grid collapsed" id="allPageTemplates">${allCards}<a class="source-link" href="https://papergens.com/en/templates" target="_blank" rel="noopener noreferrer">Weitere Vorlagen bei PaperGens öffnen ↗</a></div>
             <button type="button" id="addPageImage"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg><span>Bild</span><svg class="action-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
             <button type="button" id="addPageScan"><svg viewBox="0 0 24 24"><path d="M5 3H3v4m16-4h2v4M3 17v4h4m14-4v4h-4"/><path d="M7 8h10v8H7z"/><circle cx="12" cy="12" r="2"/></svg><span>Dokumente scannen</span><svg class="action-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
             <button type="button" id="addPageCamera"><svg viewBox="0 0 24 24"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3"/></svg><span>Foto aufnehmen</span><svg class="action-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
@@ -2828,7 +2837,10 @@
       }
       function appendStrokeSamples(event) {
         const coalesced = event.getCoalescedEvents?.();
-        const samples = coalesced?.length ? [...coalesced, event] : [event];
+        const rawSamples = coalesced?.length ? [...coalesced, event] : [event];
+        const samples = rawSamples.length > 8
+          ? rawSamples.filter((_,index)=>index===0||index===rawSamples.length-1||index%3===0)
+          : rawSamples;
         const bounds = canvas.getBoundingClientRect();
         for (const sample of samples) {
           const point = pointFromEvent(sample, bounds);

@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "notizraum-app-v8";
+const CACHE_NAME = "notizraum-app-v9";
 const APP_ROOT = new URL("./", self.location.href);
 const APP_SHELL = [
   "./",
