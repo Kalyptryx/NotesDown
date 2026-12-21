@@ -145,7 +145,7 @@
     .demo-note { display: inline-block; margin-top: 9px; padding: 6px 9px; border-left: 2px solid #aeb8e6; border-radius: 0 5px 5px 0; color: #53617a; background: #f1f3fb; font-family: Georgia,serif; font-size: 9px; }
     .pdf-preview { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; border: 0; background: white; }
     .pdf-missing { position: absolute; z-index: 5; inset: auto 8% 7%; padding: 10px 12px; border: 1px solid #e8dfc7; border-radius: 8px; color: #756647; background: #fffaf0ed; font-size: 10px; text-align: center; }
-    .draw-layer { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+    .draw-layer { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     .shape-layer { position: absolute; z-index: 4; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .image-layer,.text-layer { position: absolute; z-index: 3; inset: 0; overflow: hidden; pointer-events: none; }
     .page-image { position: absolute; max-width: 45%; max-height: 32%; object-fit: contain; }
@@ -1297,15 +1297,24 @@
           return `radial-gradient(circle,var(--line-color) ${dotRadius}px,transparent ${dotRadius+.3}px)`;
         }
         if(page.lineStyle==="dashed"){
-          const gap=paperSpacingPixels(page),color=safeColor(page.lineColor,"#b8cadb");
-          const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="560" height="${gap}"><path d="M0 ${gap-width}H560" fill="none" stroke="${color}" stroke-width="${width}" stroke-dasharray="10 7"/></svg>`;
-          return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+          return `repeating-linear-gradient(to bottom,transparent 0 calc(100% - ${width+1}px),var(--line-color) calc(100% - ${width+1}px) calc(100% - ${width*.2}px),transparent calc(100% - ${width*.2}px) 100%)`;
         }
         return `linear-gradient(to bottom,transparent calc(100% - ${width}px),var(--line-color) calc(100% - ${width}px) 100%)`;
       }
       function paperDimensions(page) {
         const dimensions={A0:[841,1189],A1:[594,841],A2:[420,594],A3:[297,420],A4:[210,297],A5:[148,210],A6:[105,148],A7:[74,105],A8:[52,74]}[page.paperSize]||[210,297];
         return page.landscape?[dimensions[1],dimensions[0]]:dimensions;
+      }
+      function physicalBackgroundSize(page, css) {
+        const [widthMM,heightMM]=paperDimensions(page);
+        const spacingMM=Math.max(4,Math.min(18,Number(page.lineSpacingMM)||defaultSpacingForTemplate(page.template)));
+        if(page.template==="number-line")return "100% 100%";
+        if(page.template==="logarithmic")return `${100/Math.max(1,widthMM/10)}% ${100/Math.max(1,heightMM/10)}%`;
+        if(page.template==="semi-logarithmic")return `${100/Math.max(1,widthMM/10)}% ${100/Math.max(1,heightMM/10)}%`;
+        if(page.template==="isometric")return `${spacingMM/widthMM*172}% ${spacingMM/heightMM*172}%`;
+        if(css==="graph"||css==="dotted"||page.lineStyle==="dotted")return `${spacingMM/widthMM*100}% ${spacingMM/heightMM*100}%`;
+        if(css==="music")return `100% ${spacingMM/heightMM*500}%`;
+        return `100% ${spacingMM/heightMM*100}%`;
       }
       function paperSpacingPixels(page) {
         const [,heightMM]=paperDimensions(page);
@@ -1576,6 +1585,9 @@
         const template = templateFor(page.template);
         paper.className = `paper template-${template.css} page-template-${page.template}${page.landscape ? " landscape" : ""}${isWhiteboard?" whiteboard-paper":""}`;
         updateZoom();
+        paper.style.userSelect="none";
+        paper.style.webkitUserSelect="none";
+        paper.style.webkitTouchCallout="none";
         paper.style.aspectRatio=page.landscape?"1.414":".707";
         paper.style.setProperty("--paper-color", safeColor(page.paperColor, "#fffefa"));
         paper.style.setProperty("--line-color", safeColor(page.lineColor, "#b8cadb"));
@@ -1584,7 +1596,7 @@
         const spacing=paperSpacingPixels(page);
         paper.style.setProperty("--staff-gap",`${spacing}px`);
         paper.style.backgroundImage=paperPattern(page,template.css);
-        paper.style.backgroundSize=page.template==="logarithmic"?`${100*paperFormatScale(page)}px ${100*paperFormatScale(page)}px`:page.template==="semi-logarithmic"?`${100*paperFormatScale(page)}px ${40*paperFormatScale(page)}px`:page.template==="number-line"?"100% 100%":page.template==="isometric"?`${spacing*1.72}px ${spacing*1.72}px`:template.css==="graph"||template.css==="dotted"||page.lineStyle==="dotted"?`${spacing}px ${spacing}px`:template.css==="music"?`100% ${spacing*5}px`:`100% ${spacing}px`;
+        paper.style.backgroundSize=physicalBackgroundSize(page,template.css);
         renderPaperGuides(page);
         $("#demoContent").classList.toggle("hidden", !page.demo);
         const pdf = $("#pdfPreview");
@@ -1851,6 +1863,14 @@
         paintStrokes(canvas,(page.strokes||[]).filter(stroke=>!stroke.layerId||visibleLayers.has(stroke.layerId)),page);
         drawShapes((page.shapes||[]).filter(shape=>!shape.layerId||visibleLayers.has(shape.layerId)));
       }
+      let redrawFrame = 0;
+      function scheduleRedraw() {
+        if(redrawFrame)return;
+        redrawFrame=requestAnimationFrame(()=>{
+          redrawFrame=0;
+          redraw();
+        });
+      }
       function renderGraphOverlay(page) {
         const svg=$("#graphOverlay"), graph=page.graphSettings;
         if(!graph){svg.classList.add("hidden");svg.innerHTML="";return;}
@@ -1993,9 +2013,9 @@
         return ((abC<0&&abD>0)||(abC>0&&abD<0))&&((cdA<0&&cdB>0)||(cdA>0&&cdB<0));
       }
       function isPenScribble(points) {
-        if(points.length<10)return false;
+        if(points.length<18)return false;
         const pathLength=points.slice(1).reduce((sum,point,index)=>sum+Math.hypot(point.x-points[index].x,point.y-points[index].y),0);
-        if(pathLength<.12)return false;
+        if(pathLength<.22)return false;
         const xs=points.map(point=>point.x),ys=points.map(point=>point.y);
         const width=Math.max(...xs)-Math.min(...xs),height=Math.max(...ys)-Math.min(...ys);
         if(Math.max(width,height)<.035)return false;
@@ -2004,13 +2024,13 @@
           const previous=points[index-1],current=points[index],before=points[index-2];
           const first={x:previous.x-before.x,y:previous.y-before.y},second={x:current.x-previous.x,y:current.y-previous.y};
           const lengths=Math.hypot(first.x,first.y)*Math.hypot(second.x,second.y);
-          if(lengths>.000025&&(first.x*second.x+first.y*second.y)/lengths<-.15)sharpReversals++;
+          if(lengths>.000025&&(first.x*second.x+first.y*second.y)/lengths<-.55)sharpReversals++;
         }
         let intersections=0;
         for(let first=0;first<points.length-2;first++)for(let second=first+2;second<points.length-1;second++){
           if(segmentsIntersect(points[first],points[first+1],points[second],points[second+1]))intersections++;
         }
-        return sharpReversals>=4||intersections>=2&&(sharpReversals>=2);
+        return sharpReversals>=7&&intersections>=4;
       }
       function scribbleTouchesExistingContent(page,points,stroke) {
         const tolerance=Math.max(.012,brushWidth/Math.max(1,canvas.clientWidth)*1.25);
@@ -2792,6 +2812,8 @@
         return !layer||layer.visible!==false;
       }
       canvas.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        document.getSelection()?.removeAllRanges();
         if (event.button !== undefined && event.button !== 0) return;
         if (event.pointerType !== "pen" && event.pointerType !== "mouse") return;
         if (event.pointerType === "pen" && (event.width > 18 || event.height > 18)) return;
@@ -2829,9 +2851,10 @@
       canvas.addEventListener("pointermove", event => {
         if (event.pointerType !== "pen" && event.pointerType !== "mouse") return;
         if (!currentStroke) return;
-        if(currentStroke.lasso){lassoPoints.push(pointFromEvent(event));drawShapesPreview();return;}
-        if(currentStroke.shape||currentStroke.tape){currentStroke.end=pointFromEvent(event);drawShapesPreview();return;}
-        appendStrokeSamples(event);redraw();
+        if(currentStroke.lasso){lassoPoints.push(pointFromEvent(event));scheduleShapePreview();return;}
+        if(currentStroke.shape||currentStroke.tape){currentStroke.end=pointFromEvent(event);scheduleShapePreview();return;}
+        appendStrokeSamples(event);
+        scheduleRedraw();
         if(shapeHoldStart){
           const point=pointFromEvent(event);
           if(Math.hypot(point.x-shapeHoldStart.x,point.y-shapeHoldStart.y)>.018)shapeHoldMoved=true;
@@ -2854,6 +2877,14 @@
         if(currentStroke.guide){const end=guidedEndpoint(currentStroke.start,currentStroke.end);shape={type:"line",x:currentStroke.start.x,y:currentStroke.start.y,w:end.x-currentStroke.start.x,h:end.y-currentStroke.start.y};}
         else shape={type:activeShape,x:currentStroke.start.x,y:currentStroke.start.y,w:currentStroke.end.x-currentStroke.start.x,h:currentStroke.end.y-currentStroke.start.y};
         shapeCtx.strokeStyle=activeColor;shapeCtx.lineWidth=brushWidth*ratio;shapeCtx.beginPath();traceShape(shapeCtx,shape,shapeCanvas.width,shapeCanvas.height);shapeCtx.stroke();
+      }
+      let shapePreviewFrame=0;
+      function scheduleShapePreview(){
+        if(shapePreviewFrame)return;
+        shapePreviewFrame=requestAnimationFrame(()=>{
+          shapePreviewFrame=0;
+          drawShapesPreview();
+        });
       }
       let shapeRedo = [];
       function finishStroke() {
@@ -2904,6 +2935,7 @@
       canvas.addEventListener("lostpointercapture", event => {
         if (event.pointerType === "pen" || event.pointerType === "mouse") finishStroke();
       });
+      canvas.addEventListener("contextmenu", event => event.preventDefault());
       $("#selectionBox").addEventListener("pointerdown",event=>{
         if(!selection.bounds)return;event.preventDefault();event.stopPropagation();$("#selectionBox").setPointerCapture(event.pointerId);
         const page=activePage(),clone=value=>JSON.parse(JSON.stringify(value));
