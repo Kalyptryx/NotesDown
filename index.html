@@ -515,7 +515,7 @@
     .app.editor-open { grid-template-columns: minmax(0,1fr); }
     .editor-open .library,.editor-open .pages,.editor-open .right-rail { display: none; }
     .editor-open .topbar { color: #fff; background: #315d98; }
-    .editor-open .topbar { display: flex; height: 45px; padding: 0 14px; border-bottom: 0; }
+    .editor-open .topbar { position: sticky; z-index: 30; top: 0; display: flex; height: 45px; padding: 0 14px; border-bottom: 0; }
     .editor-open .topbar .icon-btn { color: #f4f7fc; }
     .editor-open .topbar .icon-btn:hover { background: #ffffff20; }
     .editor-open .reader-tab { color: #e7eef9; }
@@ -525,7 +525,7 @@
     .editor-open .export-btn { border-color: #ffffff32; color: #fff; background: #ffffff12; }
     .editor-open .crumbs { display: none; }
     .editor-open .canvas-workspace { background: #f2f3f5; }
-    .editor-open .drawing-toolbar { position: relative; z-index: 8; order: 0; display: flex; min-height: 80px; flex: 0 0 auto; align-items: stretch; justify-content: center; gap: 0; padding: 3px 18px 4px; border-top: 0; border-bottom: 1px solid #e5e7eb; }
+    .editor-open .drawing-toolbar { position: sticky; z-index: 29; top: 45px; order: 0; display: flex; min-height: 80px; flex: 0 0 auto; align-items: stretch; justify-content: center; gap: 0; padding: 3px 18px 4px; border-top: 0; border-bottom: 1px solid #e5e7eb; box-shadow: 0 5px 14px #26344912; }
     .editor-open .editor-tools { position: relative; justify-content: flex-start; gap: 8px; }
     .editor-open .tool-group { gap: 3px; padding: 0; border: 0; background: transparent; }
     .editor-open .tool-btn { width: 38px; min-width: 38px; height: 36px; padding: 0; font-size: 17px; }
