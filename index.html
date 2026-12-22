@@ -193,13 +193,32 @@
     .image-layer,.text-layer { position: absolute; z-index: 5; inset: 0; overflow: hidden; pointer-events: none; }
     .page-image { position: absolute; max-width: 45%; max-height: 32%; object-fit: contain; pointer-events: auto; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     .page-image.selected { outline: 2px dashed #557ec2; outline-offset: 4px; filter: drop-shadow(0 4px 8px #27415a28); }
-    .image-editor-preview { display:grid; width:180px; max-width:100%; height:150px; place-items:center; margin:0 auto 15px; overflow:hidden; border:1px solid #e5e9ef; border-radius:12px; background:radial-gradient(circle,#eef2f7 1px,transparent 1.2px) 0 0/12px 12px,#fafbfc; }
-    .image-editor-preview img { max-width:80%; max-height:80%; object-fit:contain; }
-    .page-text { position: absolute; max-width: 76%; color: #253044; white-space: pre-wrap; overflow-wrap: anywhere; pointer-events: none; }
+    .selection-box.image-selection { pointer-events: none; }
+    .selection-box.image-selection .selection-handle { display: none; }
+    .image-resize-handle { position:absolute; z-index:13; display:none; width:16px; height:16px; padding:0; border:2px solid #fff; border-radius:5px; background:#4e77c8; touch-action:none; }
+    .image-resize-handle[data-resize-corner="nw"] { left:-8px; top:-8px; cursor:nwse-resize; }
+    .image-resize-handle[data-resize-corner="ne"] { right:-8px; top:-8px; cursor:nesw-resize; }
+    .image-resize-handle[data-resize-corner="sw"] { left:-8px; bottom:-8px; cursor:nesw-resize; }
+    .image-resize-handle[data-resize-corner="se"] { right:-8px; bottom:-8px; cursor:nwse-resize; }
+    .selection-box.image-selection .image-resize-handle { display:block; pointer-events:auto; }
+    .selection-box.image-selection .lasso-actions { pointer-events:auto; }
+    .page-text { position:absolute; max-width:76%; color:#253044; white-space:pre-wrap; overflow-wrap:anywhere; pointer-events:auto; touch-action:none; }
+    .page-text.textbox { display:flex; min-width:20%; min-height:7%; flex-direction:column; max-width:90%; box-sizing:border-box; border:1px solid #d7e0ed; border-radius:7px; }
+    .page-text-grip { display:flex; min-height:16px; flex:none; align-items:center; justify-content:center; border-bottom:1px solid #d7e0ed; border-radius:6px 6px 0 0; color:#72819a; background:transparent; font:10px/1 Arial,sans-serif; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; }
+    .page-text:not(.textbox) .page-text-grip { display:none; }
+    .page-text:not(.textbox).selected .page-text-grip { position:absolute; top:-17px; left:0; display:flex; width:28px; min-height:16px; border:1px solid #d7e0ed; border-radius:5px; }
+    .page-text-grip:active { cursor:grabbing; }
+    .page-text.textbox .page-text-content { flex:1; min-height:0; padding:5px 7px; overflow:auto; }
+    .page-text-content { outline:none; white-space:pre-wrap; overflow-wrap:anywhere; user-select:text; -webkit-user-select:text; cursor:text; touch-action:pan-y; }
+    .page-text.textbox .page-text-content:empty::before { content:"Tippen, um zu schreiben"; color:#9aa6b7; pointer-events:none; }
+    .selection-box.text-selection { pointer-events:none; }
+    .selection-box.text-selection .selection-handle { display:none; }
+    .selection-box.text-selection .lasso-actions { pointer-events:auto; }
     .graph-overlay,.guide-overlay { position: absolute; z-index: 4; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
     .selection-box { position: absolute; z-index: 6; display: none; border: 1px dashed #4e77c8; background: #4e77c80a; touch-action: none; cursor: move; }
     .selection-box.visible { display: block; }
     .lasso-actions { position:absolute; z-index:12; left:50%; bottom:-48px; display:flex; min-width:max-content; gap:4px; padding:7px; border:1px solid #dde5ef; border-radius:16px; background:#fff; box-shadow:0 10px 26px #26344928; transform:translateX(-50%); }
+    .selection-box.actions-above .lasso-actions { top:-48px; bottom:auto; }
     .lasso-actions button { display:grid; width:34px; height:34px; place-items:center; border:0; border-radius:7px; color:#536b8d; background:#fff; cursor:pointer; }
     .lasso-actions button:hover { color:#315d98; background:#edf3fb; }
     .lasso-actions button svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8; }
@@ -607,7 +626,7 @@
     .editor-open .tool-options .btn { padding: 6px 9px; font-size: 10px; }
     .editor-open .colors { gap: 7px; }
     .editor-open .color-choice { width: 16px; height: 16px; }
-    .editor-open .paper-stage { order: 1; background: radial-gradient(ellipse at center,#fafbfc 0,#edf0f3 100%); }
+    .editor-open .paper-stage { order: 1; padding-top: 54px; background: radial-gradient(ellipse at center,#fafbfc 0,#edf0f3 100%); }
     .editor-open .page-indicator { bottom: 8px; z-index: 9; }
     .editor-open.show-pages .pages { position: absolute; z-index: 14; top: var(--pages-panel-top,156px); bottom: 0; left: 0; display: flex; width: min(320px,90vw); border: 1px solid #e6eaf0; border-left: 0; border-radius: 0 15px 0 0; box-shadow: 8px 10px 28px #25354a20; }
     .editor-open.show-pages .pages-heading { display:flex; align-items:center; justify-content:space-between; padding:0 6px 12px; }
@@ -995,10 +1014,11 @@
       box-shadow: 0 3px 16px #1c35551a;
     }
     .editor-open .drawing-toolbar {
-      min-height: 112px;
-      background: rgba(247,249,252,.96);
-      backdrop-filter: blur(16px);
-      box-shadow: 0 8px 22px #26344910;
+      min-height: 58px;
+      padding: 0;
+      background: transparent;
+      backdrop-filter: none;
+      box-shadow: none;
     }
     .editor-open .editor-tools {
       min-height: 58px;
@@ -1017,6 +1037,11 @@
       box-shadow: inset 0 0 0 1px rgba(255,255,255,.42), 0 5px 16px #1a3a6b20;
     }
     .editor-open .toolbar-options-row {
+      position: absolute;
+      z-index: 1;
+      top: 58px;
+      right: 0;
+      left: 0;
       min-height: 54px;
       border-radius: 14px;
     }
@@ -1189,7 +1214,7 @@
           <canvas class="draw-layer" id="drawCanvas" aria-label="Zeichenfläche — mit Stift, Maus oder Touch schreiben"></canvas>
           <canvas class="live-draw-layer" id="liveDrawCanvas" aria-hidden="true"></canvas>
           <div class="eraser-cursor" id="eraserCursor" aria-hidden="true"></div>
-          <div class="selection-box" id="selectionBox"><button class="selection-handle" id="selectionHandle" aria-label="Auswahlgröße ändern"></button><div class="lasso-actions" id="lassoActions" aria-label="Auswahlaktionen"><button type="button" data-lasso-action="copy" title="Kopieren"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V5H5v11h3"/></svg></button><button type="button" data-lasso-action="duplicate" title="Duplizieren"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="12" height="12" rx="2"/><rect x="8" y="8" width="12" height="12" rx="2"/></svg></button><button type="button" data-lasso-action="rotate" title="Um 90° drehen"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 1-2.3-5.7"/><path d="M20 4v7h-7"/></svg></button><button type="button" data-lasso-action="delete" title="Löschen"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13"/></svg></button></div></div>
+          <div class="selection-box" id="selectionBox"><button class="selection-handle" id="selectionHandle" aria-label="Auswahlgröße ändern"></button><button class="image-resize-handle" data-resize-corner="nw" aria-label="Bildgröße an der linken oberen Ecke ändern"></button><button class="image-resize-handle" data-resize-corner="ne" aria-label="Bildgröße an der rechten oberen Ecke ändern"></button><button class="image-resize-handle" data-resize-corner="sw" aria-label="Bildgröße an der linken unteren Ecke ändern"></button><button class="image-resize-handle" data-resize-corner="se" aria-label="Bildgröße an der rechten unteren Ecke ändern"></button><div class="lasso-actions" id="lassoActions" aria-label="Auswahlaktionen"><button type="button" data-lasso-action="copy" title="Kopieren"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V5H5v11h3"/></svg></button><button type="button" data-lasso-action="duplicate" title="Duplizieren"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="12" height="12" rx="2"/><rect x="8" y="8" width="12" height="12" rx="2"/></svg></button><button type="button" data-lasso-action="rotate" title="Um 90° drehen"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 1-2.3-5.7"/><path d="M20 4v7h-7"/></svg></button><button type="button" data-lasso-action="delete" title="Löschen"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13"/></svg></button></div></div>
         </article>
         <div class="page-add-animation" id="pageAddAnimation" aria-hidden="true"><div class="page-add-animation-card"><span>+</span><strong>Neues Blatt</strong><small>Wird hinzugefügt …</small></div></div>
         <textarea class="document-editor soft-card hidden" id="textDocumentEditor" aria-label="Textdokument" placeholder="Beginne mit deiner Notiz …"></textarea>
@@ -1538,9 +1563,9 @@
       let activeRecorder=null,activeAudioStream=null,timerInterval=null;
       let longPressTimer=null,smartShapeReady=false,shapeHoldStart=null,shapeHoldMoved=false,shapeHoldReady=false,selectionPageID=null;
       let lassoPoints=[],selection={strokes:[],shapes:[],texts:[],images:[]},selectionTransform=null;
-      let imageDrag=null;
+      let imageDrag=null,textDrag=null;
       let imagePinch=null;
-      let guideType="ruler",guideAngle=0,swipeStart=null,pinchStart=null,pinchOccurred=false,pagePanStart=null;
+      let guideType="ruler",guideAngle=0,swipeStart=null,pinchStart=null,pinchOccurred=false,pagePanStart=null,touchPanOffsetY=0;
       const touchPointers=new Map();
       let zoom = 100, currentStroke = null, saveTimer = null, activePdfUrl = null, pendingPageTurnTimer = null;
       let internalLinkHistory=[];
@@ -1932,11 +1957,6 @@
         }
         $("#imageLayer").innerHTML = (page.images || []).map((image,index) => `<img class="page-image${selection.images.includes(index)? " selected":""}" data-image-index="${index}" src="${escapeHtml(image.src)}" alt="" draggable="false" style="left:${image.x*100}%;top:${image.y*100}%;width:${image.width*100}%;max-width:none;max-height:none;transform:rotate(${Number(image.rotation)||0}deg) scaleX(${image.flipX?-1:1})">`).join("");
         $("#imageLayer").querySelectorAll("[data-image-index]").forEach(element=>{
-          element.addEventListener("click",event=>{
-            event.preventDefault();
-            event.stopPropagation();
-            showImageEditor(Number(element.dataset.imageIndex));
-          });
           element.addEventListener("pointerdown",event=>{
             if(event.pointerType==="pen"){
               event.preventDefault();
@@ -1971,9 +1991,7 @@
               startX:event.clientX,
               startY:event.clientY,
               originalX:image.x,
-              originalY:image.y,
-              originalWidth:image.width,
-              moved:false
+              originalY:image.y
             };
           });
           element.addEventListener("pointermove",event=>{
@@ -2006,7 +2024,6 @@
             const pageRect=paper.getBoundingClientRect();
             const dx=(event.clientX-imageDrag.startX)/pageRect.width;
             const dy=(event.clientY-imageDrag.startY)/pageRect.height;
-            if(Math.hypot(dx,dy)>.005)imageDrag.moved=true;
             const image=activePage().images[imageDrag.index];
             if(!image)return;
             image.x=Math.max(0,Math.min(.95,imageDrag.originalX+dx));
@@ -2029,25 +2046,67 @@
             if(!imageDrag||imageDrag.pointerId!==event.pointerId)return;
             event.preventDefault();
             event.stopPropagation();
-            const moved=imageDrag.moved;
             imageDrag=null;
             persist();
-            if(!moved)showImageEditor(Number(element.dataset.imageIndex));
           });
           element.addEventListener("pointercancel",()=>{
             if(imageDrag)imageDrag=null;
             persist();
           });
         });
-        $("#textLayer").innerHTML = (page.texts || []).map(text => {
+        $("#textLayer").innerHTML = (page.texts || []).map((text,index) => {
+          const isTextBox=!!text.textbox;
           const decoration=[text.underline?"underline":"",text.strike?"line-through":""].filter(Boolean).join(" ")||"none";
           const align=["left","center","right"].includes(text.align)?text.align:"left";
           const baseSize=Math.max(8,Math.min(96,text.size));
           const scriptSize=text.superscript||text.subscript?Math.max(6,baseSize*.72):baseSize;
           const vertical=text.superscript?"transform:translateY(-35%)":text.subscript?"transform:translateY(35%)":"";
-          const highlight=text.highlight?"background:linear-gradient(transparent 45%,#f4e66d99 45%,#f4e66d99 92%,transparent 92%);padding:0 2px;border-radius:3px":"";
-          return `<div class="page-text" data-base-font-size="${scriptSize}" style="left:${text.x*100}%;top:${text.y*100};font-size:${scriptSize}px;${vertical};${highlight};font-family:${escapeHtml(text.font)};font-weight:${text.bold?"700":"400"};font-style:${text.italic?"italic":"normal"};text-decoration:${decoration};text-align:${align};color:${safeColor(text.color,"#27354b")}">${escapeHtml(text.value)}</div>`;
+          const highlight=text.highlight?"background:linear-gradient(transparent 45%,#f4e66d99 45%,#f4e66d99 92%,transparent 92%);":"";
+          const legacyTransparency=text.transparentBackground===undefined&&(!text.background||text.background==="transparent"||text.background==="#ffffff");
+          const background=text.transparentBackground===true||legacyTransparency?"transparent":safeColor(text.background,"#ffffff");
+          const border=text.border===false?"none":"1px solid #d7e0ed";
+          const boxStyle=isTextBox?`width:${Math.max(.2,Math.min(.9,Number(text.width)||.45))*100}%;height:${Math.max(.07,Math.min(.6,Number(text.height)||.16))*100}%;background:${background};border:${border};`:"";
+          return `<div class="page-text${isTextBox?" textbox":""}" data-text-index="${index}" style="left:${text.x*100}%;top:${text.y*100}%;${boxStyle}font-size:${scriptSize}px;${vertical};font-family:${escapeHtml(text.font||"Arial")};font-weight:${text.bold?"700":"400"};font-style:${text.italic?"italic":"normal"};text-decoration:${decoration};text-align:${align};color:${safeColor(text.color,"#27354b")}"><div class="page-text-grip" data-text-grip aria-label="Textfeld verschieben" title="Ziehen, um das Textfeld zu verschieben">⠿</div><div class="page-text-content" data-text-content contenteditable="true" role="textbox" aria-label="Textfeld" spellcheck="true" style="${highlight}">${escapeHtml(text.value||"")}</div></div>`;
         }).join("");
+        $("#textLayer").querySelectorAll("[data-text-index]").forEach(element=>{
+          const index=Number(element.dataset.textIndex),text=page.texts[index];
+          const content=element.querySelector("[data-text-content]"),grip=element.querySelector("[data-text-grip]");
+          const forwardPen=(type,event)=>{
+            event.preventDefault();event.stopPropagation();
+            canvas.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:event.pointerId,pointerType:"pen",clientX:event.clientX,clientY:event.clientY,button:0,buttons:type==="pointerup"?0:1,pressure:event.pressure||.5,width:event.width||1,height:event.height||1}));
+          };
+          content.addEventListener("pointerdown",event=>{
+            if(event.pointerType==="pen"){forwardPen("pointerdown",event);return;}
+            event.stopPropagation();
+            selection={strokes:[],shapes:[],texts:[index],images:[]};
+            renderSelectionBox();
+            syncTextFormatOptions(text);
+          });
+          content.addEventListener("input",()=>{text.value=content.innerText;persist();});
+          content.addEventListener("blur",()=>{text.value=content.innerText;persist();});
+          grip.addEventListener("pointerdown",event=>{
+            if(event.pointerType==="pen"){forwardPen("pointerdown",event);return;}
+            event.preventDefault();event.stopPropagation();
+            selection={strokes:[],shapes:[],texts:[index],images:[]};
+            renderSelectionBox();grip.setPointerCapture(event.pointerId);
+            textDrag={index,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,originalX:text.x,originalY:text.y};
+          });
+          grip.addEventListener("pointermove",event=>{
+            if(event.pointerType==="pen"){forwardPen("pointermove",event);return;}
+            if(!textDrag||textDrag.index!==index||textDrag.pointerId!==event.pointerId)return;
+            event.preventDefault();
+            const bounds=paper.getBoundingClientRect();
+            text.x=Math.max(0,Math.min(.9,textDrag.originalX+(event.clientX-textDrag.startX)/bounds.width));
+            text.y=Math.max(0,Math.min(.9,textDrag.originalY+(event.clientY-textDrag.startY)/bounds.height));
+            element.style.left=`${text.x*100}%`;element.style.top=`${text.y*100}%`;
+            renderSelectionBox();
+          });
+          grip.addEventListener("pointerup",event=>{
+            if(event.pointerType==="pen"){forwardPen("pointerup",event);return;}
+            if(textDrag?.pointerId===event.pointerId){textDrag=null;persist();}
+          });
+          grip.addEventListener("pointercancel",()=>{textDrag=null;persist();});
+        });
         renderPageObjects(page);
         renderGraphOverlay(page);
         renderGuideOverlay();
@@ -2055,44 +2114,6 @@
         redoStack = [];
         resizeCanvas();
         redraw();
-      }
-      function showImageEditor(imageIndex) {
-        const page=activePage();
-        if(!page?.images?.[imageIndex])return;
-        const image=page.images[imageIndex];
-        selection={strokes:[],shapes:[],texts:[],images:[imageIndex]};
-        renderSelectionBox();
-        openModal(`
-          <div class="modal-head"><div><h2>Bild bearbeiten</h2><p>Position, Größe und Ausrichtung des ausgewählten Bildes ändern.</p></div><button class="close-btn" data-close aria-label="Schließen">×</button></div>
-          <div class="image-editor-preview"><img src="${escapeHtml(image.src)}" alt="" style="transform:rotate(${Number(image.rotation)||0}deg)"></div>
-          <div class="gallery-controls">
-            <label class="field-label" for="imageWidth">Größe (%)</label><input class="text-input" id="imageWidth" type="range" min="10" max="90" step="1" value="${Math.round((Number(image.width)||.5)*100)}">
-            <div class="book-creation-fields">
-              <div><label class="field-label" for="imageX">Waagerecht (%)</label><input class="text-input" id="imageX" type="number" min="0" max="100" step="1" value="${Math.round((Number(image.x)||0)*100)}"></div>
-              <div><label class="field-label" for="imageY">Senkrecht (%)</label><input class="text-input" id="imageY" type="number" min="0" max="100" step="1" value="${Math.round((Number(image.y)||0)*100)}"></div>
-            </div>
-          </div>
-          <div class="modal-actions">
-            <button class="btn" id="rotateImageLeftEditor">↶ 90°</button>
-            <button class="btn" id="rotateImageRightEditor">↷ 90°</button>
-            <button class="btn" id="duplicateImageEditor">Duplizieren</button>
-            <button class="btn danger" id="deleteImageEditor">Löschen</button>
-            <button class="btn primary" id="applyImageEditor">Übernehmen</button>
-          </div>
-        `);
-        $("#overlayRoot .modal").classList.add("small");
-        const preview=$("#overlayRoot .image-editor-preview img");
-        $("#imageWidth").addEventListener("input",event=>{preview.style.maxWidth=`${event.target.value}%`;});
-        $("#rotateImageLeftEditor").addEventListener("click",()=>{image.rotation=((Number(image.rotation)||0)-90+360)%360;preview.style.transform=`rotate(${image.rotation}deg)`;});
-        $("#rotateImageRightEditor").addEventListener("click",()=>{image.rotation=((Number(image.rotation)||0)+90)%360;preview.style.transform=`rotate(${image.rotation}deg)`;});
-        $("#duplicateImageEditor").addEventListener("click",()=>{page.images.push({...image,id:makeId(),src:image.src,x:Math.min(.85,(Number(image.x)||0)+.04),y:Math.min(.85,(Number(image.y)||0)+.04)});persist();renderPaper();closeModal();toast("Bild dupliziert");});
-        $("#deleteImageEditor").addEventListener("click",()=>{page.images.splice(imageIndex,1);selection={strokes:[],shapes:[],texts:[],images:[]};persist();renderPaper();closeModal();toast("Bild gelöscht");});
-        $("#applyImageEditor").addEventListener("click",()=>{
-          image.width=Math.max(.1,Math.min(.9,Number($("#imageWidth").value)/100));
-          image.x=Math.max(0,Math.min(.95,Number($("#imageX").value)/100));
-          image.y=Math.max(0,Math.min(.95,Number($("#imageY").value)/100));
-          persist();renderPaper();closeModal();toast("Bild aktualisiert");
-        });
       }
       function renderPageObjects(page) {
         const root=$("#paperObjects");
@@ -2181,10 +2202,16 @@
       function pasteContent(content) {
         const page=activePage();if(!page||!content)return;
         const clone=value=>JSON.parse(JSON.stringify(value)),offset=.025;
-        page.strokes.push(...content.strokes.map(item=>({...clone(item),points:item.points.map(point=>({x:Math.min(.98,point.x+offset),y:Math.min(.98,point.y+offset)})),layerId:activeLayerId})));
-        page.shapes.push(...content.shapes.map(item=>item.points?({...clone(item),points:item.points.map(point=>({x:Math.min(.98,point.x+offset),y:Math.min(.98,point.y+offset)})),layerId:activeLayerId}):({...clone(item),x:Math.min(.98,item.x+offset),y:Math.min(.98,item.y+offset),layerId:activeLayerId})));
-        page.texts.push(...content.texts.map(item=>({...clone(item),x:Math.min(.9,item.x+offset),y:Math.min(.9,item.y+offset)})));
-        page.images.push(...content.images.map(item=>({...clone(item),x:Math.min(.9,item.x+offset),y:Math.min(.9,item.y+offset)})));
+        page.strokes=page.strokes||[];page.shapes=page.shapes||[];page.texts=page.texts||[];page.images=page.images||[];
+        const start={strokes:page.strokes.length,shapes:page.shapes.length,texts:page.texts.length,images:page.images.length};
+        const copies={
+          strokes:content.strokes.map(item=>({...clone(item),points:item.points.map(point=>({x:Math.min(.98,point.x+offset),y:Math.min(.98,point.y+offset)})),layerId:activeLayerId})),
+          shapes:content.shapes.map(item=>item.points?({...clone(item),points:item.points.map(point=>({x:Math.min(.98,point.x+offset),y:Math.min(.98,point.y+offset)})),layerId:activeLayerId}):({...clone(item),x:Math.min(.98,item.x+offset),y:Math.min(.98,item.y+offset),layerId:activeLayerId})),
+          texts:content.texts.map(item=>({...clone(item),id:makeId(),x:Math.min(.9,item.x+offset),y:Math.min(.9,item.y+offset)})),
+          images:content.images.map(item=>({...clone(item),id:makeId(),x:Math.min(.9,item.x+offset),y:Math.min(.9,item.y+offset)}))
+        };
+        for(const key of Object.keys(copies))page[key].push(...copies[key]);
+        selection={strokes:copies.strokes.map((_,index)=>start.strokes+index),shapes:copies.shapes.map((_,index)=>start.shapes+index),texts:copies.texts.map((_,index)=>start.texts+index),images:copies.images.map((_,index)=>start.images+index)};
         persist();renderPaper();toast("Auswahl eingefügt");
       }
       function deleteSelection() {
@@ -2416,16 +2443,46 @@
       }
       function renderSelectionBox() {
         const box=$("#selectionBox"),page=activePage();
-        if(!page){box.classList.remove("visible");return;}
+        if(!page){box.classList.remove("visible","image-selection","text-selection","actions-above");return;}
+        $("#textLayer").querySelectorAll("[data-text-index]").forEach(element=>element.classList.toggle("selected",selection.texts.includes(Number(element.dataset.textIndex))));
+        const imageOnly=selection.images.length===1&&!selection.strokes.length&&!selection.shapes.length&&!selection.texts.length;
+        box.classList.toggle("image-selection",imageOnly);
+        const textOnly=selection.texts.length===1&&!selection.strokes.length&&!selection.shapes.length&&!selection.images.length;
+        box.classList.toggle("text-selection",textOnly);
+        if(imageOnly){
+          const imageElement=$(`#imageLayer [data-image-index="${selection.images[0]}"]`);
+          if(imageElement){
+            const paperRect=paper.getBoundingClientRect(),imageRect=imageElement.getBoundingClientRect();
+            const bounds={x:(imageRect.left-paperRect.left)/paperRect.width,y:(imageRect.top-paperRect.top)/paperRect.height,w:imageRect.width/paperRect.width,h:imageRect.height/paperRect.height};
+            selection.bounds=bounds;
+            box.classList.toggle("actions-above",bounds.y+bounds.h>.82);
+            box.style.left=`${bounds.x*100}%`;box.style.top=`${bounds.y*100}%`;box.style.width=`${bounds.w*100}%`;box.style.height=`${bounds.h*100}%`;
+            box.classList.add("visible");
+            return;
+          }
+        }
+        if(textOnly){
+          const textElement=$(`#textLayer [data-text-index="${selection.texts[0]}"]`);
+          if(textElement){
+            const paperRect=paper.getBoundingClientRect(),textRect=textElement.getBoundingClientRect();
+            const bounds={x:(textRect.left-paperRect.left)/paperRect.width,y:(textRect.top-paperRect.top)/paperRect.height,w:textRect.width/paperRect.width,h:textRect.height/paperRect.height};
+            selection.bounds=bounds;
+            box.classList.toggle("actions-above",bounds.y+bounds.h>.82);
+            box.style.left=`${bounds.x*100}%`;box.style.top=`${bounds.y*100}%`;box.style.width=`${bounds.w*100}%`;box.style.height=`${bounds.h*100}%`;
+            box.classList.add("visible");
+            return;
+          }
+        }
         const points=[];
         for(const i of selection.strokes)for(const p of page.strokes[i]?.points||[])points.push(p);
         for(const i of selection.shapes){const s=page.shapes?.[i];if(s){if(s.points)points.push(...s.points);else points.push({x:s.x,y:s.y},{x:s.x+s.w,y:s.y+s.h});}}
         for(const i of selection.texts){const t=page.texts?.[i];if(t)points.push({x:t.x,y:t.y},{x:t.x+.2,y:t.y+.06});}
         for(const i of selection.images){const image=page.images?.[i];if(image)points.push({x:image.x,y:image.y},{x:image.x+image.width,y:image.y+image.width*.7});}
-        if(!points.length){box.classList.remove("visible");return;}
+        if(!points.length){box.classList.remove("visible","actions-above");return;}
         const minX=Math.max(0,Math.min(...points.map(p=>p.x))-.015),minY=Math.max(0,Math.min(...points.map(p=>p.y))-.015);
         const maxX=Math.min(1,Math.max(...points.map(p=>p.x))+.015),maxY=Math.min(1,Math.max(...points.map(p=>p.y))+.015);
         selection.bounds={x:minX,y:minY,w:Math.max(.025,maxX-minX),h:Math.max(.025,maxY-minY)};
+        box.classList.toggle("actions-above",selection.bounds.y+selection.bounds.h>.82);
         box.style.left=`${minX*100}%`;box.style.top=`${minY*100}%`;box.style.width=`${(maxX-minX)*100}%`;box.style.height=`${(maxY-minY)*100}%`;
         box.classList.add("visible");
       }
@@ -2447,7 +2504,25 @@
         const bounds=canvas.getBoundingClientRect(),x=(event.clientX-bounds.left)/bounds.width,y=(event.clientY-bounds.top)/bounds.height;
         const origin=selectionTransform.bounds,dx=x-selectionTransform.start.x,dy=y-selectionTransform.start.y;
         const resizing=selectionTransform.resize,scaleX=resizing?Math.max(.15,1+dx/Math.max(.025,origin.w)):1,scaleY=resizing?Math.max(.15,1+dy/Math.max(.025,origin.h)):1;
-        const page=activePage(),mapPoint=p=>({x:origin.x+(p.x-origin.x)*scaleX+(resizing?0:dx),y:origin.y+(p.y-origin.y)*scaleY+(resizing?0:dy)});
+        const page=activePage();
+        if(resizing&&selectionTransform.resizeCorner&&selectionTransform.items.images.length===1&&!selectionTransform.items.strokes.length&&!selectionTransform.items.shapes.length&&!selectionTransform.items.texts.length){
+          const [index,original]=selectionTransform.items.images[0],corner=selectionTransform.resizeCorner;
+          const anchor={x:corner.includes("w")?origin.x+origin.w:origin.x,y:corner.includes("n")?origin.y+origin.h:origin.y};
+          const startDistance=Math.hypot((selectionTransform.start.x-anchor.x)*bounds.width,(selectionTransform.start.y-anchor.y)*bounds.height)||1;
+          const currentDistance=Math.hypot((x-anchor.x)*bounds.width,(y-anchor.y)*bounds.height);
+          const width=Math.max(.05,Math.min(.95,original.width*currentDistance/startDistance));
+          const height=origin.h*width/original.width;
+          const image=page.images[index];
+          if(!image)return;
+          image.width=width;
+          image.x=Math.max(0,Math.min(1-width,corner.includes("w")?anchor.x-width:anchor.x));
+          image.y=Math.max(0,Math.min(1-height,corner.includes("n")?anchor.y-height:anchor.y));
+          const imageElement=$(`#imageLayer [data-image-index="${index}"]`);
+          if(imageElement){imageElement.style.width=`${width*100}%`;imageElement.style.left=`${image.x*100}%`;imageElement.style.top=`${image.y*100}%`;}
+          renderSelectionBox();
+          return;
+        }
+        const mapPoint=p=>({x:origin.x+(p.x-origin.x)*scaleX+(resizing?0:dx),y:origin.y+(p.y-origin.y)*scaleY+(resizing?0:dy)});
         for(const [index,original] of selectionTransform.items.strokes){page.strokes[index]={...original,points:original.points.map(mapPoint),width:original.width*(resizing?(scaleX+scaleY)/2:1)};}
         for(const [index,original] of selectionTransform.items.shapes){page.shapes[index]=original.points?{...original,points:original.points.map(mapPoint)}:{...original,x:origin.x+(original.x-origin.x)*scaleX+(resizing?0:dx),y:origin.y+(original.y-origin.y)*scaleY+(resizing?0:dy),w:original.w*scaleX,h:original.h*scaleY};}
         for(const [index,original] of selectionTransform.items.texts)page.texts[index]={...original,...mapPoint(original)};
@@ -3263,12 +3338,50 @@
         };
         reader.readAsText(file);
       }
+      function syncTextFormatOptions(text) {
+        if(selectedToolGroup!=="text")return;
+        const options=$("#toolOptions");
+        const checkbox=(selector,checked)=>{const input=options.querySelector(selector);if(input)input.checked=!!checked;};
+        const font=options.querySelector("#fontFamily");
+        if(font)font.value=Array.from(font.options).some(option=>option.value===text.font)?text.font:"Arial";
+        const size=options.querySelector("#textSize");if(size)size.value=Number(text.size)||18;
+        for(const [selector,property] of [["#textBold","bold"],["#textItalic","italic"],["#textUnderline","underline"],["#textStrike","strike"],["#textSuperscript","superscript"],["#textSubscript","subscript"],["#textHighlight","highlight"]])checkbox(selector,text[property]);
+        const align=options.querySelector("#textAlign");if(align)align.value=text.align||"left";
+        const color=options.querySelector("#toolColor");if(color&&/^#[0-9a-f]{6}$/i.test(text.color||"")){color.value=text.color;activeColor=text.color;}
+        const width=options.querySelector("#textBoxWidth");if(width)width.value=Math.round((Number(text.width)||.45)*100);
+        const background=options.querySelector("#textBoxBackground");if(background)background.value=/^#[0-9a-f]{6}$/i.test(text.background||"")?text.background:"#ffffff";
+        const legacyTransparency=text.transparentBackground===undefined&&(!text.background||text.background==="transparent"||text.background==="#ffffff");
+        checkbox("#textBoxTransparent",text.transparentBackground===undefined?legacyTransparency:text.transparentBackground);
+        if(background)background.disabled=!!options.querySelector("#textBoxTransparent")?.checked;
+        checkbox("#textBoxBorder",text.border!==false);
+      }
+      function applyTextFormatting() {
+        const page=activePage();
+        if(!page||!selection.texts.length){toast("Wähle zuerst ein Textfeld aus.");return;}
+        const options=$("#toolOptions");
+        const font=options.querySelector("#fontFamily")?.value||"Arial";
+        const size=Math.max(10,Math.min(96,Number(options.querySelector("#textSize")?.value)||18));
+        const width=Math.max(.2,Math.min(.9,(Number(options.querySelector("#textBoxWidth")?.value)||45)/100));
+        const transparent=!!options.querySelector("#textBoxTransparent")?.checked;
+        const background=options.querySelector("#textBoxBackground")?.value||"#ffffff";
+        const color=options.querySelector("#toolColor")?.value||activeColor;
+        const border=!!options.querySelector("#textBoxBorder")?.checked;
+        for(const index of selection.texts){
+          const text=page.texts?.[index];if(!text)continue;
+          Object.assign(text,{font,size,color,bold:!!options.querySelector("#textBold")?.checked,italic:!!options.querySelector("#textItalic")?.checked,underline:!!options.querySelector("#textUnderline")?.checked,strike:!!options.querySelector("#textStrike")?.checked,superscript:!!options.querySelector("#textSuperscript")?.checked,subscript:!!options.querySelector("#textSubscript")?.checked,highlight:!!options.querySelector("#textHighlight")?.checked,align:options.querySelector("#textAlign")?.value||"left",width,background,transparentBackground:transparent,border,textbox:true});
+        }
+        renderPaper();persist();toast("Textlayout übernommen");
+      }
       function showPaperText() {
-        const value = prompt("Text für die Seite eingeben:"); if (!value?.trim()) return;
-        const page = activePage(); if (!page) return;
-        page.texts = page.texts || [];
-        page.texts.push({value:value.trim(),x:.14,y:.18,size:Math.max(10,Math.min(40,Number($("#textSize")?.value||18))),font:$("#fontFamily")?.value||"Arial",color:activeColor,bold:!!$("#textBold")?.checked,italic:!!$("#textItalic")?.checked,underline:!!$("#textUnderline")?.checked,strike:!!$("#textStrike")?.checked,superscript:!!$("#textSuperscript")?.checked,subscript:!!$("#textSubscript")?.checked,highlight:!!$("#textHighlight")?.checked,align:$("#textAlign")?.value||"left"});
-        renderPaper(); persist(); toast("Text auf der Seite eingefügt");
+        const page=activePage();if(!page)return;
+        page.texts=page.texts||[];
+        const text={value:"",x:.14,y:.18,size:Math.max(10,Math.min(96,Number($("#textSize")?.value)||18)),font:$("#fontFamily")?.value||"Arial",color:activeColor,bold:!!$("#textBold")?.checked,italic:!!$("#textItalic")?.checked,underline:!!$("#textUnderline")?.checked,strike:!!$("#textStrike")?.checked,superscript:!!$("#textSuperscript")?.checked,subscript:!!$("#textSubscript")?.checked,highlight:!!$("#textHighlight")?.checked,align:$("#textAlign")?.value||"left",width:Math.max(.2,Math.min(.9,(Number($("#textBoxWidth")?.value)||45)/100)),height:.16,background:$("#textBoxBackground")?.value||"#ffffff",transparentBackground:$("#textBoxTransparent")?.checked!==false,border:$("#textBoxBorder")?.checked!==false,textbox:true};
+        page.texts.push(text);
+        const index=page.texts.length-1;
+        selection={strokes:[],shapes:[],texts:[index],images:[]};
+        renderPaper();persist();
+        $("#textLayer [data-text-index='"+index+"'] [data-text-content]")?.focus();
+        toast("Textfeld eingefügt · direkt hineinschreiben");
       }
       function renderToolOptions(group) {
         selectedToolGroup = group;
@@ -3290,7 +3403,7 @@
         const penWidths=[1.5,3.5,6],selectedPenWidth=penWidths.reduce((closest,width)=>Math.abs(width-brushWidth)<Math.abs(closest-brushWidth)?width:closest,penWidths[0]);
         const penWidthOptions=penWidths.map(width=>`<button type="button" class="pen-width-option${width===selectedPenWidth?" selected":""}" data-pen-width="${width}" aria-label="Stiftdicke ${width} Pixel" title="Stiftdicke ${width} px" aria-pressed="${width===selectedPenWidth}" aria-controls="penWidthPopover" aria-expanded="false"><span class="pen-width-sample" style="height:${width+1}px"></span></button>`).join("");
         const eraserSizeOptions=[12,24,40].map(size=>`<button type="button" class="eraser-size-option${eraserSize===size?" selected":""}" data-eraser-size="${size}" aria-label="Radierergröße ${size}" title="Größe ${size}" aria-pressed="${eraserSize===size}"><span class="eraser-size-preview" style="width:${Math.min(25,Math.max(9,size*.62))}px;height:${Math.min(25,Math.max(9,size*.62))}px"></span></button>`).join("");
-        if (group === "text") controls = `<label>Schrift <select id="fontFamily"><option>Arial</option><option>Georgia</option><option>Verdana</option><option>Courier New</option></select></label><label>Größe (px) <input id="textSize" type="number" min="10" max="40" step="1" value="18"></label><label class="option-toggle"><input id="textBold" type="checkbox"> Fett</label><label class="option-toggle"><input id="textItalic" type="checkbox"> Kursiv</label><label class="option-toggle"><input id="textUnderline" type="checkbox"> Unterstrichen</label><label class="option-toggle"><input id="textStrike" type="checkbox"> Durchgestrichen</label><label class="option-toggle"><input id="textSuperscript" type="checkbox"> Hochgestellt</label><label class="option-toggle"><input id="textSubscript" type="checkbox"> Tiefgestellt</label><label class="option-toggle"><input id="textHighlight" type="checkbox"> Markieren</label><label>Ausrichtung <select id="textAlign"><option value="left">Links</option><option value="center">Zentriert</option><option value="right">Rechts</option></select></label>${colorField}<button class="btn" id="insertCheckbox">☐ Aufgabe</button><button class="btn" id="insertTable">Tabelle</button><button class="btn" id="insertText">Text einfügen</button>`;
+        if (group === "text") controls = `<label>Schrift <select id="fontFamily"><option>Arial</option><option>Georgia</option><option>Verdana</option><option>Courier New</option></select></label><label>Größe (px) <input id="textSize" type="number" min="10" max="96" step="1" value="18"></label><label>Textboxbreite (%) <input id="textBoxWidth" type="range" min="20" max="90" step="1" value="45"></label><label class="option-toggle"><input id="textBoxTransparent" type="checkbox" checked> Durchsichtig</label><label>Fläche <input id="textBoxBackground" type="color" value="#ffffff" aria-label="Textfeldhintergrund" disabled></label><label class="option-toggle"><input id="textBoxBorder" type="checkbox" checked> Rahmen</label><label class="option-toggle"><input id="textBold" type="checkbox"> Fett</label><label class="option-toggle"><input id="textItalic" type="checkbox"> Kursiv</label><label class="option-toggle"><input id="textUnderline" type="checkbox"> Unterstrichen</label><label class="option-toggle"><input id="textStrike" type="checkbox"> Durchgestrichen</label><label class="option-toggle"><input id="textSuperscript" type="checkbox"> Hochgestellt</label><label class="option-toggle"><input id="textSubscript" type="checkbox"> Tiefgestellt</label><label class="option-toggle"><input id="textHighlight" type="checkbox"> Markieren</label><label>Ausrichtung <select id="textAlign"><option value="left">Links</option><option value="center">Zentriert</option><option value="right">Rechts</option></select></label>${colorField}<button class="btn" id="insertCheckbox">☐ Aufgabe</button><button class="btn" id="insertTable">Tabelle</button><button class="btn" id="insertText">Textfeld einfügen</button><button class="btn primary" id="applyTextFormatting">Format übernehmen</button>`;
         if (group === "pen") controls = `<div class="pen-main-controls">
           <div class="pen-tool-types" role="group" aria-label="Stiftart">${penTypeOptions}</div>
           <span class="pen-toolbar-divider" aria-hidden="true"></span>
@@ -3311,6 +3424,10 @@
         const groupLabels={text:"Text",pen:"Stift",eraser:"Radierer",image:"Bild",sticker:"Sticker",laser:"Laserpointer",shapes:"Formen",select:"Auswahl",sticky:"Haftnotiz",tape:"Lern-Tape",ruler:"Lineal & Winkel",graph:"Graph"};
         options.classList.toggle("pen-options-active",group==="pen");
         options.innerHTML=group==="pen"?`<div class="pen-subtoolbar">${controls}</div>`:`<div class="tool-options-panel" role="group" aria-label="${groupLabels[group]||"Werkzeuge"}"><div class="tool-options-controls">${controls}</div></div>`;
+        options.querySelector("#textBoxTransparent")?.addEventListener("change",event=>{
+          const background=options.querySelector("#textBoxBackground");
+          if(background)background.disabled=event.target.checked;
+        });
         const updateColor=value=>{
           activeColor=value;
           const spectrumInput=options.querySelector("#toolColor"),picker=options.querySelector("#penColorPicker");
@@ -3391,16 +3508,17 @@
         options.querySelector("#selectionActions")?.addEventListener("click",showSelectionActions);
         options.querySelector("#showElements")?.addEventListener("click",showElements);
         options.querySelector("#insertText")?.addEventListener("click", showPaperText);
+        options.querySelector("#applyTextFormatting")?.addEventListener("click",applyTextFormatting);
         options.querySelector("#insertCheckbox")?.addEventListener("click",()=>{
           const page=activePage();if(!page)return;
           page.texts=page.texts||[];
-          page.texts.push({value:"☐ Aufgabe",x:.14,y:.18,size:18,font:"Arial",color:activeColor,bold:false,italic:false,underline:false,strike:false,align:"left",checkbox:true});
+          page.texts.push({value:"☐ Aufgabe",x:.14,y:.18,size:18,font:"Arial",color:activeColor,bold:false,italic:false,underline:false,strike:false,align:"left",checkbox:true,textbox:true,width:.45,height:.16,background:"#ffffff",transparentBackground:true,border:true});
           persist();renderPaper();toast("Checkbox eingefügt");
         });
         options.querySelector("#insertTable")?.addEventListener("click",()=>{
           const page=activePage();if(!page)return;
           page.texts=page.texts||[];
-          page.texts.push({value:"Zeile 1 | Zeile 2\nSpalte A | Spalte B",x:.14,y:.18,size:16,font:"Arial",color:activeColor,bold:false,italic:false,underline:false,strike:false,align:"left",table:true});
+          page.texts.push({value:"Zeile 1 | Zeile 2\nSpalte A | Spalte B",x:.14,y:.18,size:16,font:"Arial",color:activeColor,bold:false,italic:false,underline:false,strike:false,align:"left",table:true,textbox:true,width:.45,height:.16,background:"#ffffff",transparentBackground:true,border:true});
           persist();renderPaper();toast("Tabellenvorlage eingefügt");
         });
         options.querySelector("#chooseImage")?.addEventListener("click", () => $("#imageInput").click());
@@ -3647,9 +3765,11 @@
         if(selectedToolGroup!=="eraser")$("#eraserCursor")?.classList.remove("visible");
       });
       $("#selectionBox").addEventListener("pointerdown",event=>{
+        if(event.target instanceof Element&&event.target.closest("[data-lasso-action]"))return;
         if(!selection.bounds)return;event.preventDefault();event.stopPropagation();$("#selectionBox").setPointerCapture(event.pointerId);
         const page=activePage(),clone=value=>JSON.parse(JSON.stringify(value));
-        selectionTransform={start:pointFromEvent(event),bounds:{...selection.bounds},resize:event.target=== $("#selectionHandle"),items:{
+        const resizeHandle=event.target.closest("[data-resize-corner]");
+        selectionTransform={start:pointFromEvent(event),bounds:{...selection.bounds},resize:event.target=== $("#selectionHandle")||Boolean(resizeHandle),resizeCorner:resizeHandle?.dataset.resizeCorner||null,items:{
           strokes:selection.strokes.map(index=>[index,clone(page.strokes[index])]),
           shapes:selection.shapes.map(index=>[index,clone(page.shapes[index])]),
           texts:selection.texts.map(index=>[index,clone(page.texts[index])]),
@@ -3796,7 +3916,6 @@
       document.addEventListener("pointerdown",event=>{
         const lassoAction=event.target.closest("[data-lasso-action]");
         if(lassoAction){
-          event.preventEvent?.();
           event.preventDefault();
           event.stopPropagation();
           const action=lassoAction.dataset.lassoAction;
@@ -3913,7 +4032,7 @@
           const pageWidth=page.landscape?baseHeight:baseWidth,pageHeight=page.landscape?baseWidth:baseHeight;
           const images=(page.images||[]).map(image=>`<img class="page-image" src="${image.src}" alt="" style="left:${image.x*100}%;top:${image.y*100}%;width:${image.width*100}%;max-width:none;max-height:none;transform:rotate(${Number(image.rotation)||0}deg)">`).join("");
           const formatScale=dinPageScale(page);
-          const texts=(page.texts||[]).map(text=>{const decoration=[text.underline?"underline":"",text.strike?"line-through":""].filter(Boolean).join(" ")||"none",align=["left","center","right"].includes(text.align)?text.align:"left";return `<div class="page-text" style="left:${text.x*100}%;top:${text.y*100}%;font-size:${text.size*formatScale}px;font-family:${escapeHtml(text.font)};font-weight:${text.bold?"700":"400"};font-style:${text.italic?"italic":"normal"};text-decoration:${decoration};text-align:${align};color:${safeColor(text.color,"#27354b")}">${escapeHtml(text.value)}</div>`}).join("");
+          const texts=(page.texts||[]).map(text=>{const decoration=[text.underline?"underline":"",text.strike?"line-through":""].filter(Boolean).join(" ")||"none",align=["left","center","right"].includes(text.align)?text.align:"left",box=!!text.textbox,legacyTransparency=text.transparentBackground===undefined&&(!text.background||text.background==="transparent"||text.background==="#ffffff"),background=text.transparentBackground===true||legacyTransparency?"transparent":safeColor(text.background,"#ffffff"),layout=box?`width:${Math.max(.2,Math.min(.9,Number(text.width)||.45))*100}%;height:${Math.max(.07,Math.min(.6,Number(text.height)||.16))*100}%;box-sizing:border-box;background:${background};border:${text.border===false?"none":"1px solid #d7e0ed"};`:"";return `<div class="page-text${box?" textbox":""}" style="left:${text.x*100}%;top:${text.y*100}%;${layout}font-size:${text.size*formatScale}px;font-family:${escapeHtml(text.font)};font-weight:${text.bold?"700":"400"};font-style:${text.italic?"italic":"normal"};text-decoration:${decoration};text-align:${align};color:${safeColor(text.color,"#27354b")}">${escapeHtml(text.value)}</div>`}).join("");
           const notes=(page.notes||[]).map(note=>`<div class="sticky-note" style="left:${note.x*100}%;top:${note.y*100}%;background:${safeColor(note.color,"#fff1ad")}">${escapeHtml(note.text)}</div>`).join("");
           const tapes=(page.tapes||[]).map(tape=>`<div class="tape-strip${tape.revealed?" revealed":""}" style="left:${tape.x*100}%;top:${tape.y*100}%;width:${tape.w*100}%;height:${Math.max(3,tape.h*100)}%;background:${tape.revealed?"#fff8df":safeColor(tape.color,"#c9dbf2")}">${tape.revealed?escapeHtml(tape.text):"Antippen zum Aufdecken"}</div>`).join("");
           const guides=page.template==="cornell"?'<div class="paper-guide-label">Stichworte</div><i class="paper-guide-line cornell-divider"></i><i class="paper-guide-line cornell-summary"></i>':page.template==="planner"?`<div class="planner-grid">${["Mo","Di","Mi","Do","Fr","Sa","So"].map(day=>`<span>${day}</span>`).join("")}${Array.from({length:35},()=>"<span></span>").join("")}</div>`:"";
@@ -3946,7 +4065,9 @@
         paper.style.setProperty("--format-scale",String(formatScale));
         paper.style.setProperty("--display-scale",String(formatScale*zoomScale));
         $("#paperStage").classList.toggle("is-zoomed",zoom>100||isWhiteboard);
+        touchPanOffsetY=0;
         paper.style.transform="";
+        paper.style.top="";
         paper.style.maxHeight="none";
         if(isWhiteboard){
           paper.style.width=`${4000*zoom/100}px`;
@@ -4004,14 +4125,14 @@
       const paperStage=$("#paperStage");
       paperStage.addEventListener("pointerdown",event=>{
         if(event.pointerType==="mouse"&&zoom>100&&state.screen==="editor"){
-          if(event.target.closest("button,input,textarea,select,.sticky-note,.tape-strip,.selection-box,.page-image"))return;
+          if(event.target.closest("button,input,textarea,select,.sticky-note,.tape-strip,.selection-box,.page-image,.page-text"))return;
           pagePanStart={x:event.clientX,y:event.clientY,scrollTop:paperStage.scrollTop,scrollLeft:paperStage.scrollLeft};
           event.preventDefault();
           paperStage.setPointerCapture(event.pointerId);
         }
       });
       paperStage.addEventListener("pointerdown",event=>{
-        if(event.pointerType!=="touch"||state.screen!=="editor"||["text","study-set"].includes(activeBook()?.kind)||event.target.closest("button,input,textarea,select,.sticky-note,.tape-strip,.selection-box,.page-image"))return;
+        if(event.pointerType!=="touch"||state.screen!=="editor"||["text","study-set"].includes(activeBook()?.kind)||event.target.closest("button,input,textarea,select,.sticky-note,.tape-strip,.selection-box,.page-image,.page-text"))return;
         touchPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
         if(touchPointers.size>=2){
           const [first,second]=Array.from(touchPointers.values()).slice(0,2);
@@ -4022,7 +4143,11 @@
           paperStage.setPointerCapture(event.pointerId);
           return;
         }
-        pagePanStart={x:event.clientX,y:event.clientY,scrollTop:paperStage.scrollTop,scrollLeft:paperStage.scrollLeft};
+        pagePanStart={
+          x:event.clientX,y:event.clientY,scrollTop:paperStage.scrollTop,scrollLeft:paperStage.scrollLeft,
+          paperOffsetY:touchPanOffsetY,
+          verticalScroll:touchPanOffsetY===0&&paperStage.scrollHeight>paperStage.clientHeight+1
+        };
         swipeStart=null;
         event.preventDefault();
         paperStage.setPointerCapture(event.pointerId);
@@ -4044,9 +4169,16 @@
           updateZoom();event.preventDefault();return;
         }
         if(pagePanStart&&touchPointers.size===1){
-          const deltaX=event.clientX-pagePanStart.x,deltaY=event.clientY-pagePanStart.y;
-          paperStage.scrollLeft=pagePanStart.scrollLeft-deltaX;
-          paperStage.scrollTop=pagePanStart.scrollTop-deltaY;
+          const deltaY=event.clientY-pagePanStart.y;
+          paperStage.scrollLeft=pagePanStart.scrollLeft;
+          if(pagePanStart.verticalScroll){
+            const maxScroll=paperStage.scrollHeight-paperStage.clientHeight;
+            paperStage.scrollTop=Math.max(0,Math.min(maxScroll,pagePanStart.scrollTop-deltaY));
+          }else{
+            const maxOffset=paperStage.clientHeight*.45;
+            touchPanOffsetY=Math.max(-maxOffset,Math.min(maxOffset,pagePanStart.paperOffsetY+deltaY));
+            paper.style.top=`${touchPanOffsetY}px`;
+          }
           event.preventDefault();
         }
       });
