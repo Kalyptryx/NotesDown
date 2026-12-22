@@ -1155,6 +1155,30 @@
       backdrop-filter: blur(10px);
       box-shadow: 0 5px 18px #25334b1c;
     }
+    .editor-open #toolGroup { min-width:0; flex:0 1 auto; justify-content:flex-start; overflow:visible; }
+    .editor-open .tool-overflow { position:relative; display:flex; flex:0 0 auto; align-items:center; }
+    .editor-open .tool-overflow-toggle { display:grid; width:38px; height:39px; place-items:center; padding:0; border:0; border-radius:10px; color:#e8eff9; background:transparent; cursor:pointer; }
+    .editor-open .tool-overflow-toggle:hover,.editor-open .tool-overflow-toggle[aria-expanded="true"],.editor-open .tool-overflow-toggle.has-active-tool { color:#fff; background:#ffffff26; }
+    .editor-open .tool-overflow-toggle svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8; }
+    .editor-open .tool-overflow-menu { position:absolute; z-index:40; top:calc(100% + 8px); right:-8px; display:grid; width:min(230px,calc(100vw - 24px)); max-height:min(60vh,460px); gap:4px; overflow:auto; padding:9px; border:1px solid #e3e8ef; border-radius:14px; background:#fff; box-shadow:0 14px 34px #1f304a2e; }
+    .editor-open .tool-overflow-menu #hiddenToolItems { display:grid; gap:3px; }
+    .editor-open .tool-overflow-menu .tool-btn { display:flex; width:100%; min-width:0; height:37px; justify-content:flex-start; gap:10px; padding:0 9px; border-radius:8px; color:#4c5c73; font-size:11px; text-align:left; }
+    .editor-open .tool-overflow-menu .tool-btn span { display:inline; }
+    .editor-open .tool-overflow-menu .tool-btn svg { width:18px; height:18px; flex:0 0 auto; }
+    .editor-open .tool-overflow-menu .tool-btn .tool-letter { display:inline; font-size:16px; }
+    .editor-open .tool-overflow-menu .tool-btn.selected { color:#315d98; background:#e8effb; box-shadow:none; }
+    .tool-overflow-customize { min-height:36px; margin-top:4px; padding:7px 9px; border:0; border-top:1px solid #edf0f4; border-radius:0 0 8px 8px; color:#315d98; background:#fff; font-size:10px; text-align:left; cursor:pointer; }
+    .tool-overflow-customize:hover { background:#f3f6fb; }
+    .editor-open.text-mode .tool-overflow,.editor-open.study-mode .tool-overflow { display:none; }
+    .tool-layout-list { display:grid; max-height:55vh; gap:5px; overflow:auto; }
+    .tool-layout-row { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:12px; min-height:42px; padding:5px 7px 5px 11px; border:1px solid #edf0f4; border-radius:9px; background:#fff; }
+    .tool-layout-row strong { color:#41516a; font-size:11px; font-weight:600; }
+    .tool-layout-row label { display:flex; align-items:center; gap:5px; color:#687588; font-size:10px; white-space:nowrap; }
+    .tool-layout-row input { accent-color:#5279bd; }
+    .tool-layout-order { display:flex; gap:3px; }
+    .tool-layout-order button { display:grid; width:28px; height:28px; place-items:center; border:1px solid #e6eaf0; border-radius:7px; color:#52647e; background:#fff; cursor:pointer; }
+    .tool-layout-order button:hover:not(:disabled) { color:#315d98; background:#eef3fb; }
+    .tool-layout-order button:disabled { opacity:.38; cursor:default; }
     @media (prefers-reduced-motion: reduce) {
       *,*::before,*::after { scroll-behavior:auto!important; transition-duration:.01ms!important; animation-duration:.01ms!important; }
     }
@@ -1248,7 +1272,7 @@
         <section class="study-deck hidden" id="studyDeck" aria-live="polite"></section>
       </div>
       <footer class="drawing-toolbar">
-        <div class="editor-tools" aria-label="Werkzeuge"><div class="toolbar-navigation-actions" aria-label="Navigation"><button class="toolbar-navigation-btn" id="togglePagesButton" title="Seitenübersicht" aria-label="Seitenübersicht" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M12.5 8h5M12.5 12h5M12.5 16h5"/></svg></button><button class="toolbar-navigation-btn" id="toolbarSearchButton" title="Im Notizbuch suchen" aria-label="Im Notizbuch suchen"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg></button></div><div class="tool-group">
+        <div class="editor-tools" aria-label="Werkzeuge"><div class="toolbar-navigation-actions" aria-label="Navigation"><button class="toolbar-navigation-btn" id="togglePagesButton" title="Seitenübersicht" aria-label="Seitenübersicht" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M12.5 8h5M12.5 12h5M12.5 16h5"/></svg></button><button class="toolbar-navigation-btn" id="toolbarSearchButton" title="Im Notizbuch suchen" aria-label="Im Notizbuch suchen"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg></button></div><div class="tool-group" id="toolGroup">
           <button class="tool-btn" data-tool-group="select" title="Lasso-Auswahl"><svg viewBox="0 0 24 24"><path d="M5 8c0-3 3-5 7-5s7 2 7 5-3 5-7 5c-1.6 0-3-.3-4.1-.9L5 14l.8-3.1C5.3 10.1 5 9.1 5 8Z" stroke-dasharray="2 2"/><path d="M12 13v2.5a3 3 0 0 0 6 0V14"/></svg><span>Auswahl</span></button>
           <button class="tool-btn" data-tool-group="text" title="Text"><span class="tool-letter">T</span><span>Text</span></button>
           <button class="tool-btn selected" data-tool-group="pen" title="Stift"><svg viewBox="0 0 24 24"><path d="m4 20 4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/><path d="m14 7 3 3M4 20l4-1"/></svg><span>Stift</span></button>
@@ -1262,6 +1286,7 @@
           <button class="tool-btn" data-tool-group="ruler" title="Lineal und Geodreieck"><svg viewBox="0 0 24 24"><path d="m4 18 12-12 4 4L8 22l-4-4Z"/><path d="m13 9 2 2m-5 0 2 2m-5 0 2 2"/></svg><span>Lineal</span></button>
           <button class="tool-btn" data-tool-group="graph" title="Graph erstellen"><svg viewBox="0 0 24 24"><path d="M4 20V4m0 16h17M7 16l4-5 3 2 5-7"/></svg><span>Graph</span></button>
         </div>
+        <div class="tool-overflow hidden" id="toolOverflow"><button type="button" class="tool-overflow-toggle" id="toolOverflowButton" aria-label="Weitere Werkzeuge" title="Weitere Werkzeuge" aria-expanded="false" aria-controls="toolOverflowMenu"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><div class="tool-overflow-menu hidden" id="toolOverflowMenu" role="menu" aria-label="Weitere Werkzeuge"><div id="hiddenToolItems"></div><button type="button" class="tool-overflow-customize" id="customizeToolsFromOverflow">Werkzeugleiste anpassen</button></div></div>
         <div class="toolbar-quick-actions" aria-label="Seite und Export">
           <button class="toolbar-quick-btn" id="toolbarAddPageButton" title="Neue Seite"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
           <button class="toolbar-quick-btn" id="exportButton" title="Notizbuch exportieren" aria-label="Notizbuch exportieren"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v4h16v-4"/></svg></button>
@@ -1545,6 +1570,7 @@
             parsed.showResolvedComments=!!parsed.showResolvedComments;
             parsed.homeSortMode=["title","updated","created","type"].includes(parsed.homeSortMode)?parsed.homeSortMode:"title";
             parsed.toolOrder=Array.isArray(parsed.toolOrder)?parsed.toolOrder:[];
+            parsed.hiddenTools=Array.isArray(parsed.hiddenTools)?parsed.hiddenTools.filter(id=>typeof id==="string"):[];
             parsed.customTextColors=Array.isArray(parsed.customTextColors)?parsed.customTextColors.slice(0,12):[];
             parsed.lassoFilters={strokes:true,shapes:true,texts:true,images:true,notes:true,tapes:true,...(parsed.lassoFilters||{})};
             parsed.paperDefaults={template:"ruled",paperSize:"A4",paperColor:"#fffefa",lineColor:"#b8cadb",lineStyle:"solid",lineWidth:.8,lineSpacingMM:8,landscape:false,numberLineStart:0,numberLineEnd:10,numberLineStep:1,numberLineSubdivisions:5,...(parsed.paperDefaults||{})};
@@ -1574,7 +1600,7 @@
           }
         } catch { /* Start with the editable sample notebook when storage is empty. */ }
         const samples=demoCollection();
-        return { books:samples.books,folders:samples.folders,openTabs:[],lastPages:{},recentTemplates:[],trash:[],elements:[],folderId:null,screen:"home",pageTurnDirection:"horizontal",showResolvedComments:false,homeSortMode:"title",toolOrder:[],customTextColors:[],lassoFilters:{strokes:true,shapes:true,texts:true,images:true,notes:true,tapes:true},activeBook:demoBook.id,activePage:demoBook.pages[0].id,previewVersion:2,penScribbleErase:true,paperDefaults:{template:"ruled",paperSize:"A4",paperColor:"#fffefa",lineColor:"#b8cadb",lineStyle:"solid",lineWidth:.8,lineSpacingMM:8,landscape:false,numberLineStart:0,numberLineEnd:10,numberLineStep:1,numberLineSubdivisions:5} };
+        return { books:samples.books,folders:samples.folders,openTabs:[],lastPages:{},recentTemplates:[],trash:[],elements:[],folderId:null,screen:"home",pageTurnDirection:"horizontal",showResolvedComments:false,homeSortMode:"title",toolOrder:[],hiddenTools:[],customTextColors:[],lassoFilters:{strokes:true,shapes:true,texts:true,images:true,notes:true,tapes:true},activeBook:demoBook.id,activePage:demoBook.pages[0].id,previewVersion:2,penScribbleErase:true,paperDefaults:{template:"ruled",paperSize:"A4",paperColor:"#fffefa",lineColor:"#b8cadb",lineStyle:"solid",lineWidth:.8,lineSpacingMM:8,landscape:false,numberLineStart:0,numberLineEnd:10,numberLineStep:1,numberLineSubdivisions:5} };
       }
       const state = loadState();
       const $ = (selector) => document.querySelector(selector);
@@ -1864,6 +1890,96 @@
           <button class="toolbar-menu-item" data-more-action="clear-page">${icon("⌫")}<span>Seiteninhalt leeren</span></button>
           <button class="toolbar-menu-item" data-more-action="trash-page">${icon("▤")}<span>Seite in den Papierkorb</span></button>
           ${book.pageTrash?.length?`<button class="toolbar-menu-item" data-more-action="restore-page">${icon("↶")}<span>Letzte gelöschte Seite wiederherstellen (${book.pageTrash.length})</span></button>`:""}`;
+      }
+      const defaultToolOrder=[...$("#toolGroup").querySelectorAll("[data-tool-group]")].map(button=>button.dataset.toolGroup);
+      function getToolButtons() {
+        return [...document.querySelectorAll("#toolGroup [data-tool-group],#hiddenToolItems [data-tool-group]")];
+      }
+      function getToolOrder() {
+        const available=new Set(defaultToolOrder);
+        const saved=(state.toolOrder||[]).filter(id=>available.has(id)&&id!=="select");
+        return ["select",...new Set([...saved,...defaultToolOrder.filter(id=>id!=="select")])];
+      }
+      function closeToolOverflowMenu() {
+        const menu=$("#toolOverflowMenu");
+        menu.classList.add("hidden");
+        menu.style.left="";
+        menu.style.right="";
+        menu.style.top="";
+        menu.style.bottom="";
+        $("#toolOverflowButton").setAttribute("aria-expanded","false");
+      }
+      function positionToolOverflowMenu() {
+        const button=$("#toolOverflowButton"),menu=$("#toolOverflowMenu"),container=$("#toolOverflow");
+        const buttonRect=button.getBoundingClientRect(),menuRect=menu.getBoundingClientRect(),containerRect=container.getBoundingClientRect();
+        const left=Math.max(12,Math.min(buttonRect.right-menuRect.width,window.innerWidth-menuRect.width-12));
+        const top=Math.max(12,Math.min(buttonRect.bottom+8,window.innerHeight-menuRect.height-12));
+        menu.style.left=`${left-containerRect.left}px`;
+        menu.style.right="auto";
+        menu.style.top=`${top-containerRect.top}px`;
+        menu.style.bottom="auto";
+      }
+      function updateToolOverflowButton() {
+        const active=$("#hiddenToolItems .tool-btn.selected"),button=$("#toolOverflowButton");
+        const label=active?.title;
+        button.classList.toggle("has-active-tool",!!active);
+        button.title=label?`Weitere Werkzeuge · ${label} aktiv`:"Weitere Werkzeuge";
+        button.setAttribute("aria-label",button.title);
+      }
+      function applyToolbarToolLayout() {
+        const buttons=new Map(getToolButtons().map(button=>[button.dataset.toolGroup,button]));
+        const order=getToolOrder(),hidden=new Set((state.hiddenTools||[]).filter(id=>id!=="select"&&buttons.has(id)));
+        const primary=$("#toolGroup"),overflow=$("#hiddenToolItems");
+        state.toolOrder=order.slice(1);
+        state.hiddenTools=order.filter(id=>id!=="select"&&hidden.has(id));
+        for(const id of order){
+          const button=buttons.get(id);
+          if(button)(hidden.has(id)?overflow:primary).appendChild(button);
+        }
+        $("#toolOverflow").classList.toggle("hidden",hidden.size===0);
+        if(!hidden.size)closeToolOverflowMenu();
+        updateToolOverflowButton();
+      }
+      function showToolLayout() {
+        let order=getToolOrder();
+        const hidden=new Set(state.hiddenTools||[]);
+        openModal(`<div class="modal-head"><div><h2>Werkzeugleiste anpassen</h2><p>Werkzeuge ausblenden oder neu anordnen. Das Lasso bleibt vorne; ausgeblendete Werkzeuge findest du im Menü „Weitere Werkzeuge“.</p></div><button class="close-btn" data-close aria-label="Schließen">×</button></div><div class="tool-layout-list" id="toolLayoutList"></div><div class="modal-actions"><button class="btn" id="resetToolLayout">Standard wiederherstellen</button><button class="btn primary" data-close>Fertig</button></div>`);
+        const list=$("#toolLayoutList");
+        const renderList=()=>{
+          const buttons=new Map(getToolButtons().map(button=>[button.dataset.toolGroup,button]));
+          list.innerHTML=order.map((id,index)=>{
+            const button=buttons.get(id),label=button?.querySelector("span:last-child")?.textContent.trim()||button?.title||id;
+            const pinned=id==="select",visible=pinned||!hidden.has(id);
+            return `<div class="tool-layout-row"><strong>${escapeHtml(label)}</strong><label><input type="checkbox" data-tool-visible="${id}" ${visible?"checked":""} ${pinned?"disabled":""}> Sichtbar</label><div class="tool-layout-order"><button type="button" data-tool-move="${id}" data-direction="-1" aria-label="${escapeHtml(label)} nach oben" ${index<=1?"disabled":""}>↑</button><button type="button" data-tool-move="${id}" data-direction="1" aria-label="${escapeHtml(label)} nach unten" ${index===order.length-1?"disabled":""}>↓</button></div></div>`;
+          }).join("");
+          list.querySelectorAll("[data-tool-visible]").forEach(input=>input.addEventListener("change",()=>{
+            const id=input.dataset.toolVisible;
+            if(input.checked)hidden.delete(id);else hidden.add(id);
+            state.hiddenTools=[...hidden];
+            applyToolbarToolLayout();
+            persist();
+          }));
+          list.querySelectorAll("[data-tool-move]").forEach(button=>button.addEventListener("click",()=>{
+            const index=order.indexOf(button.dataset.toolMove),next=index+Number(button.dataset.direction);
+            if(index<1||next<1||next>=order.length)return;
+            [order[index],order[next]]=[order[next],order[index]];
+            state.toolOrder=order.slice(1);
+            applyToolbarToolLayout();
+            persist();
+            renderList();
+          }));
+        };
+        renderList();
+        $("#resetToolLayout").addEventListener("click",()=>{
+          order=[...defaultToolOrder];
+          hidden.clear();
+          state.toolOrder=order.slice(1);
+          state.hiddenTools=[];
+          applyToolbarToolLayout();
+          persist();
+          renderList();
+          toast("Werkzeugleiste zurückgesetzt");
+        });
       }
       function pageMiniContent(page) {
         const parts=[...(page.texts||[]).map(item=>item.value),...(page.notes||[]).map(item=>item.text)];
@@ -4049,8 +4165,20 @@
       const finishSelectionTransform=()=>{if(selectionTransform){commitSelectionUndo(selectionTransform.snapshot);selectionTransform=null;persist();renderSelectionBox();}};
       $("#selectionBox").addEventListener("pointerup",finishSelectionTransform);
       $("#selectionBox").addEventListener("pointercancel",finishSelectionTransform);
+      applyToolbarToolLayout();
+      $("#toolOverflowButton").addEventListener("click",event=>{
+        event.stopPropagation();
+        const menu=$("#toolOverflowMenu"),opening=menu.classList.contains("hidden");
+        menu.classList.toggle("hidden",!opening);
+        if(opening)positionToolOverflowMenu();
+        event.currentTarget.setAttribute("aria-expanded",String(opening));
+      });
+      window.addEventListener("resize",()=>{if(!$("#toolOverflowMenu").classList.contains("hidden"))positionToolOverflowMenu();});
+      $("#customizeToolsFromOverflow").addEventListener("click",()=>{closeToolOverflowMenu();showToolLayout();});
       document.querySelectorAll("[data-tool-group]").forEach(button => button.addEventListener("click", () => {
         document.querySelectorAll("[data-tool-group]").forEach(item => item.classList.toggle("selected",item===button));
+        closeToolOverflowMenu();
+        updateToolOverflowButton();
         const group=button.dataset.toolGroup;
         if(group==="text"){
           selection={strokes:[],shapes:[],texts:selection.texts,images:[],notes:[],tapes:[]};selectionTransform=null;renderSelectionBox();
@@ -4173,9 +4301,7 @@
           const marks=(activeBook()?.pages||[]).flatMap((page,pageIndex)=>(page.texts||[]).filter(text=>text.highlight).map(text=>`Seite ${pageIndex+1}: ${text.value}`));
           openModal(`<div class="modal-head"><div><h2>Gesammelte Markierungen</h2><p>${marks.length} hervorgehobene Textstellen.</p></div><button class="close-btn" data-close aria-label="Schließen">×</button></div><div class="home-actions">${marks.map(mark=>`<div class="home-action">${escapeHtml(mark)}</div>`).join("")||'<p class="empty-note">Noch keine Markierungen vorhanden.</p>'}</div>`);
         }
-        else if(action==="tool-layout"){
-          openModal(`<div class="modal-head"><div><h2>Werkzeugleiste anpassen</h2><p>Werkzeuge können aktuell per gedrückter Leiste horizontal verschoben werden.</p></div><button class="close-btn" data-close aria-label="Schließen">×</button></div><p>Die vollständige individuelle Anordnung wird lokal gespeichert. Standardwerkzeuge bleiben sichtbar.</p><div class="modal-actions"><button class="btn primary" data-close>Verstanden</button></div>`);
-        }
+        else if(action==="tool-layout")showToolLayout();
         else if(action==="cloud-info"){
           openModal(`<div class="modal-head"><div><h2>Cloud- & Ordnerfreigaben</h2><p>Diese lokale Web-App benötigt für Echtzeitfreigabe einen Server- oder Cloud-Anbieter.</p></div><button class="close-btn" data-close aria-label="Schließen">×</button></div><p>Eigene WebDAV-, Nextcloud-, iCloud- oder Serverfreigaben sind noch nicht eingebaut. Bibliotheken können lokal exportiert und wiederhergestellt werden.</p><div class="modal-actions"><button class="btn" id="openBackupFromInfo">Backup sichern</button><button class="btn primary" data-close>Schließen</button></div>`);
           $("#openBackupFromInfo")?.addEventListener("click",()=>exportBackup());
@@ -4216,6 +4342,7 @@
           }
         }
         if(!event.target.closest(".toolbar-more-container"))setToolbarMoreOpen(false);
+        if(!$("#toolOverflow").contains(event.target))closeToolOverflowMenu();
         document.querySelectorAll("details[open]").forEach(details=>{
           if(!details.contains(event.target))details.removeAttribute("open");
         });
